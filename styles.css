@@ -163,6 +163,7 @@ h1 em {
   width: min(390px, 34vw);
   aspect-ratio: 1;
   justify-self: end;
+  container-type: inline-size;
 }
 
 .orbit {
@@ -191,10 +192,12 @@ h1 em {
   border-radius: 50%;
   background: var(--lime);
   box-shadow: 9px 9px 0 var(--ink);
+  box-shadow: 2.3cqi 2.3cqi 0 var(--ink);
 }
 
 .hub-core span {
   font-size: clamp(1.9rem, 4vw, 3.4rem);
+  font-size: 14cqi;
   font-weight: 900;
   letter-spacing: -0.09em;
 }
@@ -392,12 +395,16 @@ h2 {
   align-content: center;
   justify-content: center;
   gap: clamp(12px, 3vw, 34px);
+  gap: clamp(10px, 6cqi, 34px);
 }
+
+.card-visual { container-type: inline-size; }
 
 .math-symbol,
 .math-number,
 .math-star {
   font-size: clamp(2.7rem, 6vw, 5.5rem);
+  font-size: clamp(2.2rem, 15cqi, 5.5rem);
   font-weight: 900;
   line-height: 1;
 }
