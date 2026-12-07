@@ -318,7 +318,8 @@ h2 {
   outline-offset: 5px;
 }
 
-.card-math { --accent: var(--blue); }
+/* Darker than --blue so white text reaches about 6.2:1 (WCAG AA). */
+.card-math { --accent: #3550e0; }
 .card-memory { --accent: var(--coral); }
 .card-chess { --accent: var(--violet); }
 
@@ -496,7 +497,8 @@ h2 {
   font-weight: 800;
 }
 
-.card-math .card-link { color: #fff; }
+.card-math .card-link,
+.card-math .project-tag { color: #fff; }
 
 .card-link svg {
   width: 24px;
@@ -570,8 +572,9 @@ footer a:focus-visible {
   .topbar { min-height: 70px; }
   .topbar-meta { font-size: 0; }
   .topbar-meta .status-dot { display: block; }
-  h1 { font-size: clamp(3.7rem, 19vw, 5.2rem); }
-  .hero { gap: 34px; padding-bottom: 48px; }
+  h1 { font-size: clamp(2.2rem, 10vw, 3rem); margin-bottom: 20px; }
+  .hero { gap: 20px; padding-top: 36px; padding-bottom: 40px; }
+  .hero-orbit { width: min(150px, 40vw); margin-top: 0; }
   .projects { padding: 58px 0 68px; }
   .project-card { min-height: 470px; padding: 19px; }
   .card-visual { height: 190px; }
