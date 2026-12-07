@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
-  <rect width="180" height="180" fill="#f3f0e8"/>
-  <circle cx="96" cy="96" r="62" fill="#171714"/>
-  <circle cx="88" cy="88" r="62" fill="#c9ff45" stroke="#171714" stroke-width="4"/>
-  <text x="88" y="107" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="54" font-weight="900" letter-spacing="-4" fill="#171714">CH</text>
-</svg>
