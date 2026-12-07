@@ -554,9 +554,9 @@ footer a:focus-visible {
   }
 
   .hero-orbit {
-    width: min(420px, 78vw);
+    width: clamp(150px, 26vw, 220px);
     justify-self: center;
-    margin-top: -10px;
+    margin-top: 0;
   }
 
   .section-heading {
