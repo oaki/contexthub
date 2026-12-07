@@ -138,9 +138,9 @@ p {
 h1 {
   max-width: 860px;
   margin-bottom: 32px;
-  font-size: clamp(4.25rem, 8.4vw, 8.3rem);
-  line-height: 0.83;
-  letter-spacing: -0.075em;
+  font-size: clamp(2.6rem, 6vw, 5.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
   font-weight: 850;
 }
 
@@ -163,6 +163,7 @@ h1 em {
   width: min(390px, 34vw);
   aspect-ratio: 1;
   justify-self: end;
+  container-type: inline-size;
 }
 
 .orbit {
@@ -191,10 +192,12 @@ h1 em {
   border-radius: 50%;
   background: var(--lime);
   box-shadow: 9px 9px 0 var(--ink);
+  box-shadow: 2.3cqi 2.3cqi 0 var(--ink);
 }
 
 .hub-core span {
   font-size: clamp(1.9rem, 4vw, 3.4rem);
+  font-size: 14cqi;
   font-weight: 900;
   letter-spacing: -0.09em;
 }
@@ -262,8 +265,12 @@ h2 {
 
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
+}
+
+@media (max-width: 1180px) {
+  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .project-card {
@@ -314,7 +321,8 @@ h2 {
   outline-offset: 5px;
 }
 
-.card-math { --accent: var(--blue); }
+/* Darker than --blue so white text reaches about 6.2:1 (WCAG AA). */
+.card-math { --accent: #3550e0; }
 .card-memory { --accent: var(--coral); }
 .card-chess { --accent: var(--violet); }
 
@@ -387,12 +395,16 @@ h2 {
   align-content: center;
   justify-content: center;
   gap: clamp(12px, 3vw, 34px);
+  gap: clamp(10px, 6cqi, 34px);
 }
+
+.card-visual { container-type: inline-size; }
 
 .math-symbol,
 .math-number,
 .math-star {
   font-size: clamp(2.7rem, 6vw, 5.5rem);
+  font-size: clamp(2.2rem, 15cqi, 5.5rem);
   font-weight: 900;
   line-height: 1;
 }
@@ -482,14 +494,18 @@ h2 {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
+  min-height: 56px;
   margin-top: auto;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-  font-size: 0.82rem;
+  padding: 14px 20px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--accent);
+  font-size: 1.1rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
+
+.card-math .card-link,
+.card-math .project-tag { color: #fff; }
 
 .card-link svg {
   width: 24px;
@@ -509,23 +525,30 @@ h2 {
 
 footer {
   min-height: 104px;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 20px;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 20px 0;
   border-top: 1px solid var(--ink);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
 }
 
 footer p {
   margin: 0;
-  color: rgba(23, 23, 20, 0.62);
-  text-align: center;
+  color: rgba(23, 23, 20, 0.75);
 }
 
-footer > span:last-child {
-  justify-self: end;
-  font-family: monospace;
+footer a {
+  display: inline-block;
+  padding: 12px 4px;
+  font-weight: 700;
+}
+
+footer a:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
 }
 
 @media (max-width: 900px) {
@@ -538,9 +561,9 @@ footer > span:last-child {
   }
 
   .hero-orbit {
-    width: min(420px, 78vw);
+    width: clamp(150px, 26vw, 220px);
     justify-self: center;
-    margin-top: -10px;
+    margin-top: 0;
   }
 
   .section-heading {
@@ -556,15 +579,15 @@ footer > span:last-child {
   .topbar { min-height: 70px; }
   .topbar-meta { font-size: 0; }
   .topbar-meta .status-dot { display: block; }
-  h1 { font-size: clamp(3.7rem, 19vw, 5.2rem); }
-  .hero { gap: 34px; padding-bottom: 48px; }
+  h1 { font-size: clamp(2.2rem, 10vw, 3rem); margin-bottom: 20px; }
+  .hero { gap: 20px; padding-top: 36px; padding-bottom: 40px; }
+  .hero-orbit { width: min(150px, 40vw); margin-top: 0; }
   .projects { padding: 58px 0 68px; }
   .project-card { min-height: 470px; padding: 19px; }
   .card-visual { height: 190px; }
   .visual-memory { grid-template-columns: repeat(4, minmax(34px, 54px)); }
   .memory-tile { font-size: 1.25rem; box-shadow: 3px 3px 0 var(--ink); }
-  footer { grid-template-columns: 1fr auto; }
-  footer p { display: none; }
+  footer { flex-direction: column; align-items: flex-start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
