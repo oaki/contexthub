@@ -138,9 +138,9 @@ p {
 h1 {
   max-width: 860px;
   margin-bottom: 32px;
-  font-size: clamp(4.25rem, 8.4vw, 8.3rem);
-  line-height: 0.83;
-  letter-spacing: -0.075em;
+  font-size: clamp(2.6rem, 6vw, 5.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
   font-weight: 850;
 }
 
@@ -262,8 +262,12 @@ h2 {
 
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
+}
+
+@media (max-width: 1180px) {
+  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .project-card {
@@ -482,14 +486,17 @@ h2 {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
+  min-height: 56px;
   margin-top: auto;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-  font-size: 0.82rem;
+  padding: 14px 20px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--accent);
+  font-size: 1.1rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
+
+.card-math .card-link { color: #fff; }
 
 .card-link svg {
   width: 24px;
@@ -509,23 +516,30 @@ h2 {
 
 footer {
   min-height: 104px;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 20px;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 20px 0;
   border-top: 1px solid var(--ink);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
 }
 
 footer p {
   margin: 0;
-  color: rgba(23, 23, 20, 0.62);
-  text-align: center;
+  color: rgba(23, 23, 20, 0.75);
 }
 
-footer > span:last-child {
-  justify-self: end;
-  font-family: monospace;
+footer a {
+  display: inline-block;
+  padding: 12px 4px;
+  font-weight: 700;
+}
+
+footer a:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
 }
 
 @media (max-width: 900px) {
@@ -563,8 +577,7 @@ footer > span:last-child {
   .card-visual { height: 190px; }
   .visual-memory { grid-template-columns: repeat(4, minmax(34px, 54px)); }
   .memory-tile { font-size: 1.25rem; box-shadow: 3px 3px 0 var(--ink); }
-  footer { grid-template-columns: 1fr auto; }
-  footer p { display: none; }
+  footer { flex-direction: column; align-items: flex-start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
