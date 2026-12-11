@@ -551,8 +551,181 @@ footer a:focus-visible {
   outline-offset: 2px;
 }
 
+footer a[aria-current="page"] {
+  text-decoration-thickness: 3px;
+}
+
+/* Privacy page: a long text for parents, so a reading column and a list of its parts. */
+.policy-head {
+  padding: 64px 0 48px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.policy-head h1 {
+  max-width: 980px;
+  margin-bottom: 24px;
+  font-size: clamp(2.2rem, 5vw, 4.4rem);
+  line-height: 1;
+}
+
+.policy-date {
+  display: inline-block;
+  margin-bottom: 28px;
+  padding: 6px 12px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: #fffef9;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.policy-head .intro {
+  max-width: 680px;
+  color: rgba(23, 23, 20, 0.82);
+}
+
+.policy-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 700px);
+  gap: 72px;
+  padding: 56px 0 96px;
+}
+
+.policy-nav {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+}
+
+.policy-nav h2 {
+  margin-bottom: 14px;
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+.policy-nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 2px solid var(--ink);
+}
+
+.policy-nav a {
+  display: block;
+  padding: 7px 0 7px 16px;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.policy-nav a:hover {
+  text-decoration: underline;
+}
+
+.policy-text section {
+  scroll-margin-top: 24px;
+}
+
+.policy-text section + section {
+  margin-top: 56px;
+}
+
+.policy-text h2 {
+  margin-bottom: 18px;
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.policy-text p,
+.policy-text li {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: rgba(23, 23, 20, 0.86);
+}
+
+.policy-text p {
+  margin-bottom: 18px;
+}
+
+.policy-text ul {
+  margin: 0 0 18px;
+  padding-left: 1.3em;
+}
+
+.policy-text li + li {
+  margin-top: 8px;
+}
+
+.policy-text a,
+.policy-head a {
+  text-decoration-color: var(--blue);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.policy a:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.policy-text .policy-short {
+  padding: 28px 30px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--lime);
+  box-shadow: 9px 9px 0 var(--ink);
+}
+
+.policy-short li {
+  color: var(--ink);
+}
+
+.policy code {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.7);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+.policy-table {
+  width: 100%;
+  margin: 8px 0 18px;
+  border-collapse: collapse;
+  border: 1px solid var(--ink);
+  background: rgba(255, 255, 255, 0.55);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.policy-table th,
+.policy-table td {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.policy-table th {
+  background: var(--paper-deep);
+  font-weight: 800;
+}
+
 @media (max-width: 900px) {
   .page-shell { padding: 0 22px; }
+
+  .policy-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+    padding-top: 40px;
+  }
+
+  .policy-nav { position: static; }
 
   .hero {
     min-height: auto;
@@ -588,6 +761,10 @@ footer a:focus-visible {
   .visual-memory { grid-template-columns: repeat(4, minmax(34px, 54px)); }
   .memory-tile { font-size: 1.25rem; box-shadow: 3px 3px 0 var(--ink); }
   footer { flex-direction: column; align-items: flex-start; }
+  .policy-head { padding: 36px 0 32px; }
+  .policy-text .policy-short { padding: 22px 20px 6px; box-shadow: 5px 5px 0 var(--ink); }
+  .policy-table th,
+  .policy-table td { padding: 10px 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
