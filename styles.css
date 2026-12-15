@@ -304,19 +304,19 @@ h2 {
 }
 
 .project-card:hover,
-.project-card:focus-visible {
+.project-card:has(.card-link:focus-visible) {
   transform: translate(-5px, -5px);
   box-shadow: 9px 9px 0 var(--ink);
   background: #fffef9;
 }
 
 .project-card:hover::before,
-.project-card:focus-visible::before {
+.project-card:has(.card-link:focus-visible)::before {
   transform: scale(1.14);
   opacity: 0.3;
 }
 
-.project-card:focus-visible {
+.project-card:has(.card-link:focus-visible) {
   outline: 3px solid var(--accent);
   outline-offset: 5px;
 }
@@ -427,12 +427,16 @@ h2 {
   transform: rotate(9deg);
 }
 
+/* justify-content centres the four columns; without it they start at the left edge. */
 .visual-memory {
-  grid-template-columns: repeat(4, minmax(45px, 72px));
+  grid-template-columns: repeat(4, minmax(45px, 64px));
+  justify-content: center;
+  justify-items: stretch;
   gap: 12px;
 }
 
 .memory-tile {
+  width: 100%;
   aspect-ratio: 0.78;
   display: grid;
   place-items: center;
@@ -502,6 +506,19 @@ h2 {
   background: var(--accent);
   font-size: 1.1rem;
   font-weight: 800;
+  text-decoration: none;
+}
+
+/* The link name is only "Play ...", but the whole card stays one large touch target. */
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.card-link:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
 .card-math .card-link,
@@ -519,7 +536,7 @@ h2 {
 }
 
 .project-card:hover .card-link svg,
-.project-card:focus-visible .card-link svg {
+.card-link:focus-visible svg {
   transform: translateX(5px);
 }
 
