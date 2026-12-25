@@ -1,0 +1,123 @@
+/* Orbit Pinball. The colours, the top bar and the footer come from /styles.css. */
+.pinball-page .topbar { min-height: 60px; }
+
+.pinball {
+  --table-height: clamp(400px, 100svh - 206px, 780px);
+  display: grid;
+  grid-template-columns: auto minmax(300px, 460px);
+  grid-template-areas: "play head" "play side";
+  grid-template-rows: auto 1fr;
+  justify-content: center;
+  column-gap: clamp(32px, 6vw, 88px);
+  padding: 24px 0 56px;
+}
+
+.pinball-head { grid-area: head; }
+.pinball-play { grid-area: play; width: calc(var(--table-height) * 4 / 7); min-width: 260px; }
+.pinball-side { grid-area: side; }
+
+.pinball-head h1 {
+  margin: 8px 0 20px;
+  font-size: clamp(2.4rem, 4.6vw, 4rem);
+}
+
+.pinball-score {
+  display: grid;
+  grid-template-columns: 1.5fr 1.2fr 1fr;
+  margin: 0;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: #fffef9;
+}
+.pinball-score div { padding: 10px 14px; }
+.pinball-score div + div { border-left: 1px solid var(--line); }
+.pinball-score dt { font-size: 0.875rem; color: rgba(23, 23, 20, 0.75); }
+.pinball-score dd {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pinball-play canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 7;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.pinball-play canvas[data-phase="play"] { touch-action: none; }
+
+.pinball-controls {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.pinball button {
+  min-height: 60px;
+  padding: 8px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.pinball #main-button:not([aria-disabled="true"]) { background: var(--violet); }
+.pinball #main-button { touch-action: manipulation; }
+.pinball button:active { transform: translateY(2px); }
+.pinball button[aria-disabled="true"] { background: var(--paper-deep); color: rgba(23, 23, 20, 0.7); border-color: rgba(23, 23, 20, 0.45); cursor: default; }
+.pinball button:focus-visible,
+.pinball input:focus-visible,
+.pinball a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+.pinball-status { min-height: 1.5em; margin: 12px 0 0; font-weight: 700; line-height: 1.5; }
+
+.pinball-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin: 12px 0 34px; }
+.pinball-options label { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 700; cursor: pointer; }
+.pinball-options input { width: 24px; height: 24px; margin: 0; accent-color: var(--ink); }
+.pinball #pause:not([aria-disabled="true"]) { background: #fffef9; }
+.pinball #pause { min-height: 48px; min-width: 108px; font-size: 1rem; touch-action: manipulation; }
+
+.pinball-side h2 { margin: 0 0 12px; font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.03em; }
+.pinball-side p,
+.pinball-side li { font-size: 1.0625rem; line-height: 1.55; color: rgba(23, 23, 20, 0.86); }
+.pinball-side ul { margin: 0 0 30px; padding-left: 1.2em; }
+.pinball-side li + li { margin-top: 6px; }
+.pinball-side p { margin-bottom: 30px; }
+.pinball-side .pinball-games { padding: 0; list-style: none; }
+.pinball-games a { display: inline-block; padding: 12px 0; font-weight: 700; text-underline-offset: 3px; }
+.pinball-games li + li { margin-top: 0; }
+
+@media (max-width: 760px) {
+  .pinball-page .topbar { min-height: 48px; }
+  .pinball {
+    --table-height: clamp(320px, 100svh - 224px, 660px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "play" "side";
+    padding-top: 8px;
+  }
+  .pinball-head h1 { margin: 4px 0 8px; font-size: 1.5rem; letter-spacing: -0.03em; }
+  .pinball-score { grid-template-columns: 1.15fr 1.1fr 1fr; }
+  .pinball-score div { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; padding: 6px 8px; }
+  .pinball-score dd { font-size: 1.05rem; }
+  .pinball-play { width: 100%; margin-top: 8px; }
+  .pinball-play canvas { width: min(100%, calc(var(--table-height) * 4 / 7)); margin: 0 auto; }
+}
+
+/* A phone on its side: the table fills the height, and its two halves move the flippers. */
+@media (max-height: 480px) and (min-width: 561px) {
+  .pinball { --table-height: max(300px, 100svh - 20px); padding-top: 10px; }
+  .pinball-page .topbar { min-height: 44px; }
+}

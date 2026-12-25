@@ -265,12 +265,8 @@ h2 {
 
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
-}
-
-@media (max-width: 1180px) {
-  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .project-card {
@@ -324,7 +320,8 @@ h2 {
 /* Darker than --blue so white text reaches about 6.2:1 (WCAG AA). */
 .card-math { --accent: #3550e0; }
 .card-memory { --accent: var(--coral); }
-.card-chess { --accent: var(--violet); }
+.card-chess,
+.card-pinball { --accent: var(--violet); }
 
 .card-topline {
   display: flex;
@@ -473,6 +470,18 @@ h2 {
   stroke-width: 4;
   stroke-linecap: round;
 }
+
+.visual-pinball svg {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.visual-pinball .flipper-edge { stroke-width: 22; }
+.visual-pinball .flipper { stroke: var(--lime); stroke-width: 16; }
 
 .card-content {
   max-width: 520px;
