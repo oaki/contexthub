@@ -11,7 +11,7 @@ test('the home page describes four free games', () => {
   const items = list.itemListElement.map((e: any) => e.item);
   expect(items.map((g: any) => g['@type'])).toEqual(Array(4).fill('VideoGame'));
   expect(items.map((g: any) => g.url)).toEqual(games.map((g) => g.url));
-  expect(items.map((g: any) => g.typicalAgeRange)).toEqual(['4-8', '4-8', '4-8', '10-']);
+  expect(items.map((g: any) => g.typicalAgeRange)).toEqual(['5-8', '4-7', '4-8', '10-']);
   expect(items.every((g: any) => g.isAccessibleForFree && g.offers.price === '0' && g.offers.priceCurrency === 'GBP')).toBe(true);
 });
 test('the questions match the visible ones', () => {

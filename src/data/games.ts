@@ -16,15 +16,15 @@ export type Game = {
 export const games: Game[] = [
   {
     id: 'abacus', name: 'Playful Abacus', url: 'https://abakus.contexthub.uk/',
-    ageLabel: 'Ages 4 to 8', ageRange: '4-8',
-    about: 'A soroban abacus on the screen. Children slide the beads and read the number they have made.',
-    practises: 'Reading and making numbers on a soroban',
+    ageLabel: 'Ages 5 to 8', ageRange: '5-8',
+    about: 'A soroban abacus on the screen. Children move the beads to add, from small totals up to two-digit numbers.',
+    practises: 'Adding on a soroban',
     tryIt: 'Try it here: tap any bead on the abacus.',
     event: 'open_game_abakus', colour: 'cobalt',
   },
   {
     id: 'saskamath', name: 'SaskaMath', url: 'https://math.contexthub.uk/',
-    ageLabel: 'Ages 4 to 8', ageRange: '4-8',
+    ageLabel: 'Ages 4 to 7', ageRange: '4-7',
     about: 'Counting and first sums. Three and seven make ten, and children can see why.',
     practises: 'Counting and sums',
     event: 'open_game_saskamath', colour: 'coral',

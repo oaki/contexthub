@@ -18,7 +18,7 @@ A few helpers do the fancy work. framer-motion 12.35.1 makes things move. canvas
 
 ## Voice, movement and data
 
-The voice comes from the speech feature of your browser. The game uses only voices that live on your device, so it does not send its sentences to a voice server. A British voice goes first. A Voice button stops the talking, and the game remembers your choice.
+The voice comes from the speech feature of your browser. The game picks an English voice that lives on your device, a British one first. If your device has no such voice, the browser uses its own default, and that one may need the internet. A Voice button stops the talking, and the game remembers your choice.
 
 If your device asks for less motion, the confetti stays in the box.
 

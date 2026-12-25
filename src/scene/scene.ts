@@ -311,7 +311,8 @@ export async function initScene({ canvas, stops, reduced, onNumber, onFade }: {
 
     cards.forEach((c, i) => { c.turn += ((deck[i].up ? Math.PI : 0) - c.turn) * d(9); c.g.rotation.y = c.turn; });
 
-    if (!reduced && !snap) {
+    // With reduced motion nothing moves by itself: only a ball that the visitor launched rolls, then stops.
+    if (forced === null && dt > 0 && (!reduced || ballSpeed > 1)) {
       ballSpeed += (0.9 - ballSpeed) * (1 - Math.exp(-dt * 0.8));
       ballAngle += ballSpeed * dt;
       flap += (0 - flap) * (1 - Math.exp(-dt * 7));

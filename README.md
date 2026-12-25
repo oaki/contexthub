@@ -33,3 +33,17 @@ The game at `/pinball/` is a part of this repository. It has no build.
 ## Deployment
 
 A push to `main` runs the checks, puts the built site on the branch `live` and tells the server to take it. The server script and the web server changes are in `deploy/`.
+
+### Rollout of the first build, in this order
+
+A push to `main` before step 2 empties the site.
+
+1. Stop the team: `touch ~/contexthub-team/.team-runs/stop`.
+2. Install `deploy/contexthub-deploy.sh` on the server and run it once. The old site must still answer.
+3. Put `deploy/nginx-contexthub.conf` into the site config, run `nginx -t`, then reload.
+4. Open a pull request, wait for green checks, then merge.
+5. In the team folder, set the hub in `games.json` to screenshots `dist` and checks `npm run check`, `npm test`, `npm run build`, and change `team/static-check.mjs`. Then remove the stop file.
+
+### Back to an older version
+
+Run the deploy of an older commit again (`git revert` on `main`, then push). To go back to the site before the redesign: delete the branch `live` on GitHub first, then revert `main`.

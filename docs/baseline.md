@@ -6,7 +6,7 @@ Before: the live site on 25 December 2026. After: the local build, not deployed.
 |---|---|---|
 | Performance | 89 | 98 |
 | LCP | 1717 ms | 623 ms |
-| CLS | 0 | see the last run |
+| CLS | 0 | 0 |
 | Total Blocking Time | 444 ms | 167 ms |
 | Transferred | 91 kB | 233 kB (3D bundle 147 kB gzip) |
 

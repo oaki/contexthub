@@ -21,7 +21,7 @@ test('states the facts in the text', async ({ page }) => {
   const text = await page.locator('body').innerText();
   for (const phrase of [/free/i, /No account/, /no adverts/]) expect(text).toMatch(phrase);
   const rows = await page.locator('.ages tbody tr').allInnerTexts();
-  for (const [name, age, practises] of [['Playful Abacus', '4 to 8', 'soroban'], ['SaskaMath', '4 to 8', 'sums'], ['Memory Puzzle', '4 to 8', 'matching'], ['Orbit Pinball', '10 and up', 'aim']]) {
+  for (const [name, age, practises] of [['Playful Abacus', '5 to 8', 'soroban'], ['SaskaMath', '4 to 7', 'sums'], ['Memory Puzzle', '4 to 8', 'matching'], ['Orbit Pinball', '10 and up', 'aim']]) {
     expect(rows.find((r) => r.includes(name))).toMatch(new RegExp(`${age}[\\s\\S]*${practises}`));
   }
 });

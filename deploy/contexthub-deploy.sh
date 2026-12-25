@@ -11,14 +11,16 @@ if [ ! -d /opt/apps/contexthub/.git ]; then
 fi
 
 cd /opt/apps/contexthub
-git fetch origin
+git fetch --prune origin
 if git rev-parse -q --verify origin/live >/dev/null; then
   for file in index.html favicon.svg sitemap.xml pinball/index.html privacy/index.html; do
     git cat-file -e "origin/live:$file"
   done
   git checkout -q -f -B live origin/live
 else
-  git checkout -q main
+  # Refuse a main that has no built page: merging it would empty the site.
+  git cat-file -e origin/main:index.html
+  git checkout -q -f main
   git merge --ff-only origin/main
   test -s index.html
 fi

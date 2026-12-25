@@ -101,3 +101,20 @@ test('no WebGL: the picture stays and the 3D code is not downloaded', async ({ p
   expect(scripts).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test('with reduced motion a tap still launches the ball, and it stops again', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await ready(page);
+  await toStop(page, 4);
+  await page.waitForTimeout(1000);
+  const clip = { x: 700, y: 100, width: 700, height: 700 };
+  await page.mouse.click(1030, 450);
+  const early = await page.screenshot({ clip });
+  await page.waitForTimeout(300);
+  expect((await page.screenshot({ clip })).equals(early)).toBe(false);
+  await page.waitForTimeout(8000);
+  const late = await page.screenshot({ clip });
+  await page.waitForTimeout(500);
+  expect((await page.screenshot({ clip })).equals(late)).toBe(true);
+});

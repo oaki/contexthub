@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
 
+# A newer push stops the older run, so that an old build never goes out last.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -31,8 +36,6 @@ jobs:
     needs: check
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    concurrency:
-      group: production-deploy
     permissions:
       contents: write
     steps:
@@ -61,3 +64,8 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/deploy_key
           ssh -i ~/.ssh/deploy_key root@187.7.19.10
+      - name: Check the live site
+        run: |
+          for path in / /blog/ /privacy/ /pinball/ /sitemap.xml; do
+            curl -fsS -o /dev/null --retry 5 --retry-all-errors "https://contexthub.uk$path"
+          done

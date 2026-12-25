@@ -38,7 +38,7 @@ GitHub Actions runs the tests and builds the game. Then it starts the finished p
 
 **The library we left at home.** The same day, image uploads failed because a 17 MB library stayed behind when the app was packed. The code travelled. The thing it needed did not.
 
-**The full storage.** In December, our picture storage passed the 1 GB limit of its plan and got blocked. That was the 403. We moved the files to our own server.
+**The full storage.** In December, our picture storage passed the 1 GB limit of its plan and got blocked. That was the 403. New uploads now go to our own server.
 
 **The eager packer.** That same day, a release could not load the database tool. We had told the packer to skip some folders, and the rule also skipped files inside the tools.
 
