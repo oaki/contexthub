@@ -1,440 +1,417 @@
-// Orbit Pinball on the page: drawing, controls and sound. The physics and the rules are in table.js.
-// The game keeps nothing on the device: the best score lasts until the page closes.
-import { advance, BALL_RADIUS, BALLS_PER_GAME, createGame, DOME, FLIPPER, flipperTip, GATE, GUIDES, HEIGHT, LANE, launch, PLANETS, SLINGS, STARS, TARGETS, WIDTH } from "./table.js";
+// Orbit Pinball on the page: the screens, the controls and the saved progress.
+// table.js has the rules, levels.js the worlds, view.js the 3D picture, sound.js the sound, display.js the dot display.
+import { createDisplay } from "./display.js?v=2";
+import { GOAL_NAMES, LEVELS } from "./levels.js?v=2";
+import { createSound } from "./sound.js?v=2";
+import { advance, BALLS, createGame, currentGoal, launch, starsOf } from "./table.js?v=2";
+import { createView } from "./view.js?v=2";
 
 const $ = (id) => document.getElementById(id);
+const stage = $("stage");
 const canvas = $("table");
-const ctx = canvas.getContext("2d");
-const mainButton = $("main-button");
-const pauseButton = $("pause");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const number = (n) => n.toLocaleString("en-GB");
 
-const INK = "#171714";
-const PAPER = "#f3f0e8";
-const LIME = "#c9ff45";
-const CORAL = "#ff795f";
-const VIOLET = "#a66cff";
-const YELLOW = "#ffcd3c";
-const NIGHT = "#1d2660";
-const NIGHT_LINE = "#3a478f";
-const PLANET_COLOURS = [LIME, CORAL, YELLOW];
-
-let game = createGame();
-let started = false;
-let paused = false;
-let slow = false;
-let best = 0;
-let charge = null; // the time when the player started to pull the spring
-let overAt = 0;
-const glow = { planet: [0, 0, 0], sling: [0, 0] };
-let pops = [];
-
-// Sound: short tones made in the browser, so there is no file to load.
-let audio = null;
-let soundOn = true;
-function tone(from, to, seconds, type = "triangle", volume = 0.12, delay = 0) {
-  if (!soundOn) return;
+// Progress. It stays only in this browser. Without storage, the game works and forgets it at the end.
+const KEY = "orbit-pinball";
+const saved = { open: 1, stars: [], best: [], effects: true, music: true, slow: false };
+try {
+  const data = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+  if (Number.isInteger(data.open)) saved.open = Math.max(1, Math.min(LEVELS.length, data.open));
+  for (const key of ["stars", "best"]) if (Array.isArray(data[key])) saved[key] = LEVELS.map((_, i) => (Number.isFinite(data[key][i]) ? data[key][i] : 0));
+  for (const key of ["effects", "music", "slow"]) if (typeof data[key] === "boolean") saved[key] = data[key];
+} catch {}
+function save() {
   try {
-    audio ??= new AudioContext();
-    if (audio.state === "suspended") audio.resume();
-    const start = audio.currentTime + delay;
-    const oscillator = audio.createOscillator();
-    const gain = audio.createGain();
-    oscillator.type = type;
-    oscillator.frequency.setValueAtTime(from, start);
-    oscillator.frequency.exponentialRampToValueAtTime(to, start + seconds);
-    gain.gain.setValueAtTime(volume, start);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + seconds);
-    oscillator.connect(gain).connect(audio.destination);
-    oscillator.start(start);
-    oscillator.stop(start + seconds);
-  } catch {
-    soundOn = false;
-  }
+    localStorage.setItem(KEY, JSON.stringify(saved));
+  } catch {}
 }
-const tune = (notes) => notes.forEach((note, i) => tone(note, note, 0.18, "triangle", 0.12, i * 0.1));
-
 function count(name) {
   try {
     window.umami?.track(name);
   } catch {}
 }
+const say = (text) => ($("status").textContent = text);
 
-function say(text) {
-  $("status").textContent = text;
+let view = null;
+let state = "menu"; // menu, play, pause or end
+let index = Math.min(saved.open, LEVELS.length) - 1;
+let game = createGame(LEVELS[index]);
+let charge = null;
+let endTimer = 0;
+let wake = null;
+let hinted = false;
+const sound = createSound();
+const display = createDisplay($("display"));
+sound.set("effects", saved.effects);
+sound.set("music", saved.music);
+
+function show(name) {
+  state = name;
+  stage.dataset.state = name;
+  document.documentElement.classList.toggle("playing", name !== "menu");
+  for (const id of ["menu", "pause", "end"]) $(id).hidden = id !== name;
+  fit();
 }
 
-function showScore() {
-  best = Math.max(best, game.score);
-  $("score").textContent = game.score.toLocaleString("en-GB");
-  $("best").textContent = best.toLocaleString("en-GB");
-  $("ball").textContent = `${game.ballNumber} of ${BALLS_PER_GAME}`;
+/** Leaves room for the panels of the screen around the table. */
+function fit() {
+  if (!view) return;
+  const box = stage.getBoundingClientRect();
+  const wide = box.width > box.height * 1.15;
+  const edge = (id, side) => {
+    const r = $(id).getBoundingClientRect();
+    return r.width ? r[side] : null;
+  };
+  let insets;
+  if (state === "menu") {
+    insets = wide
+      ? { left: (edge("menu-panel", "right") ?? 0) - box.left + 10, top: 16, bottom: 20, right: 20 }
+      : { top: (edge("logo", "bottom") ?? 0) - box.top + 6, bottom: box.bottom - (edge("menu-panel", "top") ?? box.bottom) + 6, left: 8, right: 8 };
+  } else {
+    const hud = $("hud").getBoundingClientRect();
+    insets = wide ? { top: 10, bottom: 12, left: Math.min(hud.width + 20, box.width * 0.3), right: Math.min(hud.width + 20, box.width * 0.3) } : { top: hud.bottom - box.top + Math.min(26, box.height * 0.03), bottom: 8, left: 2, right: 2 };
+  }
+  view.resize(insets);
 }
 
-function showPhase() {
-  mainButton.textContent = game.phase === "over" ? "Play again" : "Launch";
-  mainButton.setAttribute("aria-disabled", String(game.phase === "play" || paused));
-  pauseButton.textContent = paused ? "Carry on" : "Pause";
-  pauseButton.setAttribute("aria-disabled", String(game.phase !== "play"));
-  canvas.dataset.phase = game.phase;
+// The menu
+const stars = (n) => `<span class="stars" aria-hidden="true">${[1, 2, 3].map((i) => `<i class="${i <= n ? "on" : ""}">★</i>`).join("")}</span>`;
+function drawMenu() {
+  $("worlds").innerHTML = LEVELS.map((level, i) => {
+    const locked = i >= saved.open;
+    const n = saved.stars[i] ?? 0;
+    const label = locked ? `World ${i + 1}, ${level.name}, locked` : `World ${i + 1}, ${level.name}, ${n} of 3 stars`;
+    return `<li><button type="button" class="world" data-world="${i}" aria-label="${label}" aria-pressed="${i === index}" ${locked ? 'aria-disabled="true"' : ""} style="--a:${level.colours.sky[1]};--b:${level.colours.floor[0]};--c:${level.colours.neon}"><b>${locked ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>' : i + 1}</b><span>${level.name}</span>${stars(n)}</button></li>`;
+  }).join("");
+  $("play").textContent = `Play world ${index + 1}`;
+  $("play-best").textContent = saved.best[index] ? `Best score ${number(saved.best[index])}` : LEVELS[index].goals[0].text;
+}
+function choose(i, focus = false) {
+  if (i < 0 || i >= saved.open) return;
+  index = i;
+  load();
+  drawMenu();
+  const button = $("worlds").querySelector(`[data-world="${i}"]`);
+  // Only the row of worlds moves, not the page.
+  const row = $("worlds");
+  row.scrollTo({ left: button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2, behavior: calm.matches || state !== "menu" || !stage.classList.contains("ready") ? "auto" : "smooth" });
+  if (focus) button.focus({ preventScroll: true });
+}
+function load() {
+  game = createGame(LEVELS[index]);
+  stage.style.setProperty("--neon", LEVELS[index].colours.neon);
+  stage.style.setProperty("--accent", LEVELS[index].colours.accent);
+  view?.setLevel(LEVELS[index], index + 1, game);
+}
+
+function start() {
+  if (!view) return;
+  clearTimeout(endTimer);
+  window.scrollTo(0, 0);
+  load();
+  holds.clear();
+  charge = null;
+  show("play");
+  $("goal").textContent = game.level.goals[0].text;
+  display.flash(`WORLD ${index + 1}`, LEVELS[index].name, 1.8);
+  sound.music(LEVELS[index].music);
+  say(`World ${index + 1}, ${LEVELS[index].name}. ${game.level.goals[0].text}.`);
+  count("pinball_game_started");
+  document.activeElement?.blur();
+  navigator.wakeLock?.request("screen").then((lock) => (wake = lock), () => {});
+  waitForLaunch();
+}
+function toMenu() {
+  clearTimeout(endTimer);
+  sound.music(null);
+  wake?.release().catch(() => {});
+  wake = null;
+  show("menu");
+  choose(index);
+  $("play").focus({ preventScroll: true });
+}
+function pause() {
+  if (state !== "play" || !["ready", "play"].includes(game.phase)) return;
+  charge = null;
+  holds.clear();
+  moveFlippers();
+  sound.music(null);
+  show("pause");
+  $("resume").focus({ preventScroll: true });
+}
+function resume() {
+  if (state !== "pause") return;
+  show("play");
+  sound.music(LEVELS[index].music);
+  document.activeElement?.blur();
+}
+
+function finish(won) {
+  const before = saved.best[index] ?? 0;
+  const n = starsOf(game);
+  saved.best[index] = Math.max(before, game.score);
+  saved.stars[index] = Math.max(saved.stars[index] ?? 0, n);
+  if (won) saved.open = Math.max(saved.open, Math.min(LEVELS.length, index + 2));
+  save();
+  count(won ? `pinball_world_${index + 1}_completed` : "pinball_game_finished");
+  sound.music(null);
+  const last = index === LEVELS.length - 1;
+  const goal = currentGoal(game);
+  $("end-title").textContent = won ? (last ? "You beat the Robot King!" : "World complete!") : "Out of balls";
+  $("end-stars").innerHTML = won ? stars(n) : "";
+  $("end-score").textContent = number(game.score);
+  $("end-best").textContent = game.score > before ? "New best score" : `Best score ${number(before)}`;
+  $("end-text").textContent = won ? (last ? "The galaxy is safe. Play a world again to get all three stars." : `World ${index + 2} is open: ${LEVELS[index + 1].name}.`) : `Goal ${game.goal + 1} of ${game.level.goals.length}: ${goal.text} (${game.done} of ${goal.count}).`;
+  $("next").hidden = !won || last;
+  $("again").textContent = won ? "Play again" : "Try again";
+  $("again").classList.toggle("main", !won || last);
+  say(`${$("end-title").textContent} ${number(game.score)} points. ${$("end-text").textContent}`);
+  // A player who still taps when the game ends does not press a button by mistake.
+  endTimer = setTimeout(() => {
+    show("end");
+    (won && !last ? $("next") : $("again")).focus({ preventScroll: true });
+  }, won ? 2600 : 1300);
+}
+
+function waitForLaunch() {
+  $("launch").hidden = game.phase !== "ready";
 }
 
 function react(event) {
-  if (event.points) pops.push({ x: event.x, y: event.y, text: `+${event.points}`, age: 0 });
+  view.react(event);
+  sound.play(event.type, event);
+  if (event.points && event.x !== undefined) pop(`+${number(event.points)}`, event);
   switch (event.type) {
-    case "planet":
-      glow.planet[event.index] = 1;
-      tone([523, 659, 784][event.index], [784, 988, 1175][event.index], 0.16);
+    case "bumper":
+    case "boss":
+      navigator.vibrate?.(12);
       break;
-    case "sling":
-      glow.sling[event.index] = 1;
-      tone(220, 330, 0.09, "square", 0.04);
+    case "ramp":
+      display.flash(event.combo > 1 ? `RAMP X${event.combo}` : "RAMP", number(event.points), 1.1);
       break;
-    case "target":
-      tone(880, 880, 0.1);
+    case "shield":
+      display.flash("SHIELD", "", 0.8);
       break;
-    case "star":
-      tone(1047, 1568, 0.2, "sine");
+    case "kick":
+      display.flash("KICKBACK", "", 1);
       break;
-    case "level":
-      pops.push({ x: event.x, y: event.y, text: `Planets: ${game.level * 100}`, age: 0, large: true });
-      tune([523, 659, 784, 1047]);
-      say(`All three stars. A planet now gives ${game.level * 100} points.`);
+    case "kicks-on":
+      display.flash("KICKBACK", "Both springs are on", 1.3);
       break;
-    case "two-balls":
-      pops.push({ x: event.x, y: event.y + 34, text: "Two balls!", age: 0, large: true });
-      tune([659, 784, 988, 1319]);
-      say("All six lights are on. Now you have two balls.");
+    case "goal": {
+      const { text } = currentGoal(game);
+      $("goal").textContent = text;
+      display.flash(event.multiball ? "MULTIBALL" : "GOAL", `GOAL ${game.goal + 1} OF ${game.level.goals.length}`, 2);
+      say(`Goal complete. Next: ${text}.${event.multiball ? " You have one more ball." : ""}`);
       break;
+    }
     case "saved":
-      tune([392, 523]);
+      display.flash("BALL SAVED", "Shoot again", 1.8);
       say("The ball came back. Launch it again.");
+      waitForLaunch();
       break;
     case "next-ball":
-      tone(330, 165, 0.35, "sine");
-      say(`Ball ${game.ballNumber} of ${BALLS_PER_GAME}. ${game.score} points.`);
+      display.flash(`BALL ${game.ball}`, `${number(game.score)}`, 1.8);
+      say(`Ball ${game.ball} of ${BALLS}. ${number(game.score)} points.`);
+      waitForLaunch();
       break;
-    case "over":
-      overAt = performance.now();
-      tune([523, 494, 440, 523]);
-      say(`The game is over. You have ${game.score} points.`);
-      count("pinball_game_finished");
+    case "won":
+      display.flash("COMPLETE", LEVELS[index].name, 9);
+      navigator.vibrate?.([40, 60, 40]);
+      finish(true);
+      break;
+    case "lost":
+      display.flash("GAME OVER", number(game.score), 9);
+      finish(false);
       break;
   }
 }
 
+// Points that fly up from the place of the hit.
+const popped = Array.from({ length: 8 }, () => {
+  const element = document.createElement("span");
+  element.className = "pop";
+  $("pops").append(element);
+  return element;
+});
+let popNext = 0;
+function pop(text, event) {
+  const element = popped[popNext++ % popped.length];
+  const [x, y] = view.project(event.x, event.y, (event.z ?? 0) + 44);
+  element.textContent = text;
+  element.classList.toggle("large", event.points >= 1000);
+  element.style.left = `${x}px`;
+  element.style.top = `${y}px`;
+  element.getAnimations().forEach((a) => a.cancel());
+  element.animate([{ opacity: 1, transform: "translate(-50%, -50%) scale(0.7)" }, { opacity: 1, transform: "translate(-50%, -90%) scale(1.1)", offset: 0.25 }, { opacity: 0, transform: `translate(-50%, ${calm.matches ? -90 : -220}%) scale(1)` }], { duration: 800, easing: "ease-out" });
+}
+
 // Controls. Each finger and each key holds a flipper by itself.
 const holds = new Map();
-function hold(id, side) {
-  if (paused) return;
-  if (!holds.has(id)) tone(140, 90, 0.05, "square", 0.05);
-  holds.set(id, side);
-  moveFlippers();
-}
-function release(id) {
-  holds.delete(id);
-  moveFlippers();
-}
 function moveFlippers() {
   const sides = [...holds.values()];
   game.flippers[0].pressed = sides.includes("left");
   game.flippers[1].pressed = sides.includes("right");
 }
-
+function hold(id, side) {
+  if (state !== "play") return;
+  if (!holds.has(id)) sound.play("flipper");
+  holds.set(id, side);
+  moveFlippers();
+}
+function release(id) {
+  if (holds.delete(id)) moveFlippers();
+}
+const power = () => (charge === null ? 0 : Math.min(1, (performance.now() - charge) / 1000));
 function pull() {
-  if (paused || charge !== null) return;
-  if (game.phase === "ready") charge = performance.now();
+  if (state === "play" && game.phase === "ready" && charge === null) charge = performance.now();
 }
 function letGo() {
   if (charge === null) return;
   shoot(power());
 }
-const power = () => (charge === null ? 0 : Math.min(1, (performance.now() - charge) / 900));
 function shoot(strength) {
   charge = null;
-  if (!launch(game, strength)) return;
-  if (!started) count("pinball_game_started");
-  started = true;
-  tone(180, 720, 0.3, "sawtooth", 0.05);
-  say("");
-  showPhase();
-}
-function again() {
-  // A child who still taps when the last ball falls does not lose sight of the result.
-  if (performance.now() - overAt < 800) return;
-  game = createGame();
-  started = false;
-  pops = [];
-  moveFlippers();
-  say(`Ball 1 of ${BALLS_PER_GAME}.`);
-  showScore();
-  showPhase();
+  if (state !== "play" || !launch(game, strength)) return;
+  sound.play("launch", { power: strength });
+  display.clear();
+  waitForLaunch();
+  // The first game shows where to tap.
+  $("hint").hidden = hinted || saved.best.some(Boolean);
+  hinted = true;
+  setTimeout(() => ($("hint").hidden = true), 5000);
 }
 
-function setPaused(value) {
-  paused = value && game.phase === "play";
-  if (value) {
-    charge = null;
-    holds.clear();
-    moveFlippers();
-  }
-  if (paused) say("The game waits.");
-  else if (game.phase === "play") say("");
-  showPhase();
-}
-
-const FLIPPER_KEYS = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+const FLIPPER_KEYS = { ArrowLeft: "left", KeyA: "left", ShiftLeft: "left", ArrowRight: "right", KeyD: "right", ShiftRight: "right" };
 addEventListener("keydown", (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey) return;
+  sound.unlock();
+  if (state === "menu") {
+    if (event.target.closest?.("#worlds") && ["ArrowLeft", "ArrowRight"].includes(event.code)) {
+      event.preventDefault();
+      choose(index + (event.code === "ArrowRight" ? 1 : -1), true);
+    }
+    return;
+  }
+  if (["Escape", "KeyP"].includes(event.code) && !event.repeat) return state === "pause" ? resume() : pause();
+  if (state !== "play") return;
   const side = FLIPPER_KEYS[event.code];
   if (side) {
     event.preventDefault();
     if (!event.repeat) hold(event.code, side);
-    return;
-  }
-  // On a button or a link, Space does what the browser does.
-  if (event.code === "Space" && !event.target.closest?.("button, a, input, summary")) {
+  } else if (["Space", "ArrowDown", "Enter"].includes(event.code) && !event.target.closest?.("button")) {
     event.preventDefault();
-    if (event.repeat) return;
-    if (paused) setPaused(false);
-    else if (game.phase === "over") again();
-    else pull();
+    if (!event.repeat) pull();
   }
-  if (event.code === "KeyP" && !event.repeat) setPaused(!paused);
 });
 addEventListener("keyup", (event) => {
   if (FLIPPER_KEYS[event.code]) release(event.code);
-  if (event.code === "Space") letGo();
+  else if (["Space", "ArrowDown", "Enter"].includes(event.code)) letGo();
 });
 
-for (const [id, side] of [["left", "left"], ["right", "right"]]) {
-  const button = $(id);
-  button.addEventListener("pointerdown", (event) => hold(event.pointerId, side));
-  // A keyboard or a switch gives a click with no pointer: one short stroke.
-  button.addEventListener("click", (event) => {
-    if (event.detail !== 0) return;
-    hold(id, side);
-    setTimeout(() => release(id), 180);
-  });
-}
-canvas.addEventListener("pointerdown", (event) => {
-  if (paused) return setPaused(false);
-  if (game.phase === "ready") {
-    canvas.setPointerCapture(event.pointerId);
-    pull();
-  } else if (game.phase === "play") {
-    const box = canvas.getBoundingClientRect();
-    hold(event.pointerId, event.clientX < box.left + box.width * 0.46 ? "left" : "right");
-  }
-});
-mainButton.addEventListener("pointerdown", (event) => {
-  mainButton.setPointerCapture(event.pointerId);
+// The whole screen is the control: its left half and its right half move the flippers, and a long touch pulls the spring.
+stage.addEventListener("pointerdown", (event) => {
+  if (state !== "play" || event.target.closest("#hud button")) return;
+  event.preventDefault();
+  const box = stage.getBoundingClientRect();
+  if (!event.target.closest("#launch")) hold(event.pointerId, event.clientX < box.left + box.width / 2 ? "left" : "right");
   pull();
 });
-mainButton.addEventListener("click", (event) => {
-  if (game.phase === "over") again();
-  else if (event.detail === 0 && !paused && game.phase === "ready") shoot(0.5);
-});
 addEventListener("pointerup", (event) => {
+  sound.unlock();
   release(event.pointerId);
-  letGo();
+  if (state === "play") letGo();
 });
 addEventListener("pointercancel", (event) => {
   release(event.pointerId);
   charge = null;
 });
-for (const element of [canvas, mainButton, $("left"), $("right")]) element.addEventListener("contextmenu", (event) => event.preventDefault());
+// A keyboard or a switch gives a click with no pointer.
+$("launch").addEventListener("click", (event) => event.detail === 0 && shoot(0.6));
+// On an iPhone and an iPad, a fast double tap and a long touch have their own meaning. In the game they have none.
+stage.addEventListener("touchstart", (event) => state === "play" && !event.target.closest("#hud button") && event.preventDefault(), { passive: false });
+stage.addEventListener("contextmenu", (event) => event.preventDefault());
 
-pauseButton.addEventListener("click", () => setPaused(!paused));
-$("sound").addEventListener("change", (event) => {
-  soundOn = event.target.checked;
+$("worlds").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-world]");
+  if (!button) return;
+  const i = Number(button.dataset.world);
+  if (i >= saved.open) {
+    $("play-best").textContent = `Finish world ${i} to open this one`;
+    return say(`World ${i + 1} is locked. Finish world ${i} to open it.`);
+  }
+  sound.play("tap");
+  choose(i, event.detail === 0);
 });
-$("slow").addEventListener("change", (event) => {
-  slow = event.target.checked;
+const press = (id, action) => $(id).addEventListener("click", () => {
+  sound.unlock();
+  sound.play("tap");
+  action();
 });
-// Some browsers keep the state of a checkbox after a reload.
-soundOn = $("sound").checked;
-slow = $("slow").checked;
-addEventListener("blur", () => setPaused(true));
-document.addEventListener("visibilitychange", () => document.hidden && setPaused(true));
-
-// Drawing
-function fitCanvas() {
-  const scale = Math.min(3, devicePixelRatio || 1);
-  const width = Math.round(canvas.clientWidth * scale);
-  if (width && canvas.width !== width) {
-    canvas.width = width;
-    canvas.height = Math.round((width * HEIGHT) / WIDTH);
-  }
-  ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.width / WIDTH, 0, 0);
-}
-function line(points, width, colour) {
-  ctx.beginPath();
-  points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-  ctx.lineWidth = width;
-  ctx.strokeStyle = colour;
-  ctx.stroke();
-}
-function circle(x, y, r, fill, stroke, width = 3) {
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  if (fill) {
-    ctx.fillStyle = fill;
-    ctx.fill();
-  }
-  if (stroke) {
-    ctx.lineWidth = width;
-    ctx.strokeStyle = stroke;
-    ctx.stroke();
-  }
-}
-function shape(points, fill) {
-  ctx.beginPath();
-  points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-  ctx.closePath();
-  ctx.fillStyle = fill;
-  ctx.fill();
-}
-function star(x, y, r, lit) {
-  ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const size = i % 2 ? r * 0.48 : r;
-    ctx.lineTo(x + Math.cos(a) * size, y + Math.sin(a) * size);
-  }
-  ctx.closePath();
-  ctx.lineJoin = "round";
-  ctx.lineWidth = 3;
-  ctx.fillStyle = lit ? YELLOW : NIGHT;
-  ctx.strokeStyle = lit ? PAPER : YELLOW;
-  ctx.fill();
-  ctx.stroke();
-}
-
-/** A planet looks at the nearest ball, and closes its eyes when the ball hits it. */
-function planet(p, index) {
-  const hit = glow.planet[index];
-  const r = p.r + (calm.matches ? 0 : hit * 4);
-  circle(p.x + 4, p.y + 5, r, INK);
-  circle(p.x, p.y, r, hit > 0.5 ? PAPER : PLANET_COLOURS[index], INK);
-  const ball = game.balls.reduce((near, b) => (!near || Math.hypot(b.x - p.x, b.y - p.y) < Math.hypot(near.x - p.x, near.y - p.y) ? b : near), null);
-  const angle = ball ? Math.atan2(ball.y - p.y, ball.x - p.x) : Math.PI / 2;
-  for (const side of [-1, 1]) {
-    const x = p.x + side * r * 0.36;
-    const y = p.y - r * 0.12;
-    if (hit > 0.2) {
-      ctx.beginPath();
-      ctx.arc(x, y + 2, r * 0.17, Math.PI, 0);
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = INK;
-      ctx.stroke();
-    } else {
-      circle(x, y, r * 0.24, "#fff", INK, 2);
-      circle(x + Math.cos(angle) * r * 0.1, y + Math.sin(angle) * r * 0.1, r * 0.11, INK);
-    }
-  }
-  ctx.beginPath();
-  ctx.arc(p.x, p.y + r * 0.26, r * (hit > 0.2 ? 0.3 : 0.22), 0.15 * Math.PI, 0.85 * Math.PI);
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = INK;
-  ctx.stroke();
-}
-
-function words(text, x, y, size, fill = PAPER) {
-  ctx.font = `800 ${size}px Inter, system-ui, sans-serif`;
-  ctx.textAlign = "center";
-  ctx.lineJoin = "round";
-  ctx.lineWidth = size / 4;
-  ctx.strokeStyle = INK;
-  ctx.strokeText(text, x, y);
-  ctx.fillStyle = fill;
-  ctx.fillText(text, x, y);
-}
-
-const SPECKS = [[52, 180], [330, 90], [150, 40], [66, 268], [310, 290], [120, 400], [250, 400], [220, 150], [150, 160], [300, 440], [184, 470], [70, 420], [184, 560], [140, 510], [236, 500]];
-
-function draw() {
-  fitCanvas();
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.clearRect(0, 0, WIDTH, HEIGHT);
-
-  const outline = new Path2D();
-  outline.moveTo(7, HEIGHT + 5);
-  outline.lineTo(7, DOME.y);
-  outline.arc(DOME.x, DOME.y, DOME.r + 3, Math.PI, 0);
-  outline.lineTo(393, HEIGHT + 5);
-  ctx.fillStyle = NIGHT;
-  ctx.fill(outline);
-
-  for (const [x, y] of SPECKS) circle(x, y, 1.6, "#8f9be0");
-  for (const r of [62, 96]) circle(184, 252, r, null, NIGHT_LINE, 2);
-
-  for (const [[a, b], edge] of [[GUIDES[0], 7], [GUIDES[1], LANE.wallX]]) {
-    shape([a, b, [b[0], HEIGHT + 5], [edge, HEIGHT + 5], [edge, a[1]]], VIOLET);
-    line([a, b], 6, PAPER);
-  }
-  line([[LANE.wallX, LANE.top], [LANE.wallX, HEIGHT + 5]], 6, PAPER);
-  line(GATE, 4, NIGHT_LINE);
-  ctx.lineWidth = 6;
-  ctx.strokeStyle = INK;
-  ctx.stroke(outline);
-
-  // The spring gets shorter while the player pulls it.
-  const pullBy = power() * 26;
-  const top = LANE.restY + BALL_RADIUS + pullBy;
-  line(Array.from({ length: 7 }, (_, i) => [LANE.x + (i % 2 ? 7 : -7), top + ((HEIGHT - top) * i) / 6]), 3, YELLOW);
-  line([[LANE.x - 9, top], [LANE.x + 9, top]], 5, CORAL);
-
-  STARS.forEach((s, i) => star(s.x, s.y, 14, game.stars[i]));
-  TARGETS.forEach((t, i) => line([[t.x, t.y], [t.x, t.y + t.length]], 8, game.targets[i] ? LIME : "#6573c4"));
-  SLINGS.forEach(({ points }, i) => {
-    shape(points, glow.sling[i] > 0.3 ? PAPER : CORAL);
-    line([...points, points[0]], 6, PAPER);
+press("play", start);
+press("pause-button", pause);
+press("resume", resume);
+press("restart", start);
+press("again", start);
+press("pause-menu", toMenu);
+press("end-menu", toMenu);
+press("next", () => {
+  index += 1;
+  start();
+});
+for (const key of ["effects", "music", "slow"]) {
+  const box = $(`set-${key}`);
+  box.checked = saved[key];
+  box.addEventListener("change", () => {
+    saved[key] = box.checked;
+    if (key !== "slow") sound.set(key, box.checked);
+    save();
   });
-  PLANETS.forEach(planet);
-
-  for (const f of game.flippers) {
-    const reach = [[f.x, f.y], flipperTip(f)];
-    line(reach, FLIPPER.r * 2 + 6, INK);
-    line(reach, FLIPPER.r * 2, LIME);
-    circle(f.x, f.y, 3, INK);
-  }
-  for (const b of game.balls) {
-    const y = b.inLane && game.phase === "ready" ? b.y + pullBy : b.y;
-    circle(b.x, y, BALL_RADIUS - 1, "#fff", INK, 2.5);
-    circle(b.x - 2.5, y - 2.5, 2.2, "#c9cbe0");
-  }
-  for (const pop of pops) {
-    ctx.globalAlpha = Math.min(1, (pop.large ? 1.6 : 0.8) - pop.age);
-    words(pop.text, pop.x, pop.y - (calm.matches ? 0 : pop.age * 30), pop.large ? 27 : 17, pop.large ? YELLOW : PAPER);
-    ctx.globalAlpha = 1;
-  }
-  if (game.phase === "over") {
-    words("Well played!", 184, 440, 34, YELLOW);
-    words(`${game.score.toLocaleString("en-GB")} points`, 184, 474, 22);
-  } else if (paused) words("Paused", 184, 440, 34, YELLOW);
-  else if (game.phase === "play" && game.saveLeft > 0) words("Safe ball", 184, 690, 15);
 }
+if (document.fullscreenEnabled) {
+  $("fullscreen").hidden = false;
+  press("fullscreen", () => (document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen()).catch(() => {}));
+}
+addEventListener("blur", pause);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) return;
+  pause();
+  sound.suspend();
+});
 
 let last = 0;
+let seen = true;
 function frame(now) {
+  requestAnimationFrame(frame);
   const seconds = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (!paused) {
-    const events = advance(game, seconds * (slow ? 0.65 : 1));
-    events.forEach(react);
-    if (events.length) {
-      showScore();
-      showPhase();
-    }
-    for (const list of Object.values(glow)) list.forEach((v, i) => (list[i] = Math.max(0, v - seconds * 4)));
-    pops = pops.filter((pop) => (pop.age += seconds) < (pop.large ? 1.6 : 0.8));
+  if (!seen && state === "menu") return;
+  if (state === "play") {
+    for (const event of advance(game, seconds * (saved.slow ? 0.7 : 1))) react(event);
+    const goal = currentGoal(game);
+    display.draw({ left: `BALL ${game.ball}`, right: game.saveLeft > 0 && game.phase === "play" ? "SAFE" : `WORLD ${index + 1}`, score: String(game.score), goal: goal ? `${goal.name ?? GOAL_NAMES[goal.type]} ${game.done}/${goal.count}` : "", share: goal ? game.done / goal.count : 1, colour: LEVELS[index].colours.accent }, seconds);
   }
-  draw();
-  requestAnimationFrame(frame);
+  $("launch").style.setProperty("--power", power());
+  view.draw(game, state === "pause" ? 0 : seconds, { state: state === "pause" ? "play" : state, charge: power() });
 }
 
-showScore();
-showPhase();
-requestAnimationFrame(frame);
+async function begin() {
+  drawMenu();
+  // The letters on the table need the font first.
+  await Promise.race([Promise.all(["700 20px", "italic 700 20px"].map((f) => document.fonts.load(`${f} 'Chakra Petch'`))), new Promise((done) => setTimeout(done, 1500))]).catch(() => {});
+  try {
+    view = createView(canvas, { calm: () => calm.matches });
+  } catch {
+    $("play").disabled = true;
+    $("play-best").textContent = "This browser cannot show 3D pictures (WebGL). Please try a different one.";
+    return;
+  }
+  choose(index);
+  show("menu");
+  new ResizeObserver(fit).observe(stage);
+  new IntersectionObserver(([entry]) => (seen = entry.isIntersecting)).observe(stage);
+  stage.classList.add("ready");
+  requestAnimationFrame(frame);
+}
+begin();

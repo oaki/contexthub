@@ -1,114 +1,176 @@
 // Plays Orbit Pinball without a page:  node --test tests/
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 
-const source = readFileSync(new URL("../pinball/table.js", import.meta.url), "utf8");
-const { advance, createGame, HEIGHT, launch, TARGETS, PLANETS } = await import(`data:text/javascript,${encodeURIComponent(source)}`);
+// The page has no package.json, so Node gets the modules from a folder that has one.
+const folder = mkdtempSync(join(tmpdir(), "pinball-"));
+writeFileSync(join(folder, "package.json"), '{"type":"module"}');
+for (const file of ["table.js", "levels.js"]) copyFileSync(new URL(`../pinball/${file}`, import.meta.url), join(folder, file));
+const { advance, BALL, createGame, currentGoal, FLIPPER, HEIGHT, launch, starsOf } = await import(join(folder, "table.js"));
+const { LEVELS } = await import(join(folder, "levels.js"));
 
-function seeded(seed) {
-  return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const seeded = (seed) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+const copy = (game) => {
+  const items = Object.fromEntries(["targets", "drops", "coins", "spinners", "holes", "flippers"].map((k) => [k, game[k].map((i) => ({ ...i }))]));
+  items.kicks = [...game.kicks];
+  return { ...game, ...items, random: () => 0.5, timers: { ...game.timers }, boss: game.boss && { ...game.boss }, balls: game.balls.map((b) => ({ ...b, rail: b.rail && { ...b.rail } })) };
+};
+
+/** Does a stroke now help the current goal, and does it not lose the ball? */
+function helps(game, side) {
+  const trial = copy(game);
+  trial.flippers[side].pressed = true;
+  for (let i = 0; i < 14; i++) if (advance(trial, 0.1).some((e) => ["progress", "won"].includes(e.type))) return true;
+  return false;
 }
 
-/** A simple player: it lifts a flipper when a ball is near it. With skill 0 it does nothing. */
-function play(seed, skill, limit = 600) {
-  const random = seeded(seed);
-  const game = createGame({ random });
-  const log = { events: {}, seconds: 0, ballSeconds: [], game };
-  let ballStart = 0;
-  while (game.phase !== "over" && log.seconds < limit) {
-    if (game.phase === "ready") {
-      launch(game, random());
-      ballStart = log.seconds;
-    }
-    for (const f of game.flippers) {
-      const near = game.balls.some((b) => b.y > 585 && b.y < 640 && b.vy > -50 && Math.abs(b.x - f.x - f.side * 38) < 24);
-      if (near && random() < skill) f.pressed = true;
-      else if (!near) f.pressed = false;
-    }
-    for (const e of advance(game, 1 / 60)) {
-      log.events[e.type] = (log.events[e.type] ?? 0) + 1;
-      if (["next-ball", "over", "saved"].includes(e.type)) log.ballSeconds.push(log.seconds - ballStart);
-    }
+/** A player that waits for a good moment to lift a flipper, and is a little late as a person is. With no flippers it does nothing. */
+function play(level, seed, plays, limit = 500) {
+  const random = seeded(seed * 7919);
+  const game = createGame(level, { random });
+  const log = { events: {}, seconds: 0, game };
+  const late = [null, null];
+  while (!["won", "lost"].includes(game.phase) && log.seconds < limit) {
+    if (game.phase === "ready") launch(game, random());
+    if (plays) game.flippers.forEach((f, i) => {
+      const on = game.balls.filter((b) => !b.rail && b.y > 715 && b.y < 800 && (b.x - f.x) * f.side > 2 && (b.x - f.x) * f.side < 84);
+      if (!on.length) f.pressed = false;
+      else if (!f.pressed) {
+        const last = on.some((b) => (b.x - f.x) * f.side > 56);
+        if (late[i] === null && (last || helps(game, i))) late[i] = Math.floor(random() * 3);
+        if (late[i] !== null && late[i]-- === 0) f.pressed = true;
+      }
+      if (f.pressed || !on.length) late[i] = null;
+    });
+    for (const e of advance(game, 1 / 60)) log.events[e.type] = (log.events[e.type] ?? 0) + 1;
     log.seconds += 1 / 60;
     for (const b of game.balls) {
       assert.ok(Number.isFinite(b.x) && Number.isFinite(b.y), "the ball has a position");
-      assert.ok(b.x > 10 && b.x < 390 && b.y > 10 && b.y < HEIGHT + 40, `the ball left the table at ${b.x}, ${b.y}`);
-      if (!b.inLane) assert.ok(b.x < 361 || b.y < 232, "the ball did not go back into the lane");
+      assert.ok(b.x > 12 && b.x < 428 && b.y > 10 && b.y < HEIGHT + 40, `the ball left the table at ${b.x}, ${b.y}`);
+      if (!b.inLane && !b.rail) assert.ok(b.x < 399 || b.y < 260, "the ball did not go back into the lane");
     }
   }
   return log;
 }
 
-test("each launch power brings the ball to the table", () => {
-  for (let power = 0; power <= 1; power += 0.05) {
-    const game = createGame();
-    assert.ok(launch(game, power));
-    for (let i = 0; i < 150 && game.balls[0]?.inLane; i++) advance(game, 1 / 60);
-    assert.equal(game.balls[0].inLane, false, `power ${power}`);
-  }
-});
-
-test("games without a player end, and the ball does not stop or leave the table", () => {
-  for (let seed = 1; seed <= 60; seed++) assert.equal(play(seed, 0).game.phase, "over", `seed ${seed}`);
-});
-
-test("a player who moves the flippers plays longer and gets more points", () => {
-  const sum = (skill) => {
-    const logs = Array.from({ length: 20 }, (_, i) => play(i + 1, skill));
-    return { score: logs.reduce((s, l) => s + l.game.score, 0) / 20, seconds: logs.reduce((s, l) => s + l.seconds, 0) / 20, logs };
-  };
-  const idle = sum(0);
-  const active = sum(0.3);
-  if (process.env.SHOW) for (const [n, x] of [["idle", idle], ["active", active]]) console.log(n, Math.round(x.score), Math.round(x.seconds), x.logs.reduce((a, l) => { for (const k in l.events) a[k] = (a[k] ?? 0) + l.events[k]; return a; }, {}));
-  assert.ok(active.score > idle.score * 1.3, `${active.score} against ${idle.score}`);
-  assert.ok(active.seconds > idle.seconds);
-});
-
-test("a flipper sends a ball that lies on it to the planets", () => {
-  let highest = HEIGHT;
-  for (let x = 130; x <= 160; x += 5) {
-    const game = createGame();
-    launch(game);
-    game.balls = [{ x, y: 585, vx: 0, vy: 0, inLane: false, still: 0 }];
-    advance(game, 0.12);
-    game.flippers[0].pressed = true;
-    for (let i = 0; i < 90; i++) {
-      advance(game, 1 / 60);
-      if (game.balls[0]) highest = Math.min(highest, game.balls[0].y);
+// One world for each process, when the variable is set: WORLD=0 node --test tests/
+const worlds = process.env.WORLD ? [LEVELS[process.env.WORLD]] : LEVELS;
+for (const level of worlds) {
+  test(`${level.name}: each launch power brings the ball to the table`, () => {
+    for (let power = 0; power <= 1; power += 0.1) {
+      const game = createGame(level);
+      assert.ok(launch(game, power));
+      for (let i = 0; i < 180 && game.balls[0]?.inLane; i++) advance(game, 1 / 60);
+      assert.equal(game.balls[0].inLane, false, `power ${power}`);
     }
+  });
+
+  test(`${level.name}: a game without a player ends`, () => {
+    for (let seed = 1; seed <= 12; seed++) assert.equal(play(level, seed, false).game.phase, "lost", `seed ${seed}`);
+  });
+
+  test(`${level.name}: a player can finish the world`, () => {
+    const logs = Array.from({ length: 12 }, (_, i) => play(level, i + 1, true));
+    const won = logs.filter((l) => l.game.phase === "won").length;
+    if (process.env.SHOW) {
+      const events = {};
+      const goals = {};
+      for (const l of logs) {
+        for (const k in l.events) events[k] = (events[k] ?? 0) + l.events[k];
+        goals[l.game.goal] = (goals[l.game.goal] ?? 0) + 1;
+      }
+      console.log(level.name, "won", won, "seconds", Math.round(logs.reduce((s, l) => s + l.seconds, 0) / 12), "goal reached", JSON.stringify(goals), JSON.stringify(events));
+    }
+    assert.ok(won >= 1, "no player finished the world");
+    assert.ok(logs.every((l) => l.seconds < 500), "a ball did not stop");
+  });
+}
+
+test("all goals of a world count a part that the world has", () => {
+  const parts = { bumper: "bumpers", target: "targets", drop: "drops", coin: "coins", spin: "spinners", hole: "holes", ramp: "ramps", boss: "boss" };
+  for (const level of LEVELS) for (const goal of level.goals) assert.ok(level[parts[goal.type]], `${level.name}: ${goal.type}`);
+});
+
+test("a ball on a lifted flipper can reach each ramp", () => {
+  for (const level of LEVELS) for (let index = 0; index < (level.ramps ?? []).length; index++) {
+    let reached = false;
+    for (const side of [0, 1]) for (let along = 16; along < 70 && !reached; along += 1) {
+      const game = createGame(level);
+      launch(game);
+      const f = game.flippers[side];
+      game.balls = [{ id: 0, x: f.x + f.side * along * Math.cos(f.angle), y: f.y + along * Math.sin(f.angle) - FLIPPER.base - BALL - 2, z: 0, vx: 0, vy: 0, vz: 0, inLane: false, rail: null, held: 0, still: 0 }];
+      advance(game, 0.02);
+      f.pressed = true;
+      for (let i = 0; i < 240 && !reached; i++) reached = advance(game, 1 / 60).some((e) => e.type === "ramp" && e.index === index);
+    }
+    assert.ok(reached, `${level.name}, ramp ${index}`);
   }
-  assert.ok(highest < PLANETS[2].y, `highest point ${highest}`);
 });
 
-test("six lit targets bring a second ball", () => {
-  const game = createGame();
-  launch(game);
-  game.targets.fill(true);
-  game.targets[0] = false;
-  const t = TARGETS[0];
-  game.balls = [{ x: t.x + 20, y: t.y + 12, vx: -200, vy: 0, inLane: false, still: 0 }];
-  const events = advance(game, 0.1).map((e) => e.type);
-  assert.ok(events.includes("two-balls"));
-  assert.equal(game.balls.length, 2);
-  assert.ok(game.targets.every((lit) => !lit));
-});
-
-test("a ball that is lost early comes back, and a game has three balls", () => {
-  const game = createGame();
+test("a ball that is lost early comes back one time, and a world has three balls", () => {
+  const game = createGame(LEVELS[0]);
   const lose = () => {
-    game.balls = [{ x: 184, y: HEIGHT + 30, vx: 0, vy: 0, inLane: false, still: 0 }];
-    return advance(game, 1 / 60).map((e) => e.type);
+    game.balls = [{ ...game.balls[0], x: 203, y: HEIGHT + 5, inLane: false }];
+    return advance(game, 1 / 60).map((e) => e.type).filter((type) => type !== "drain");
   };
   launch(game);
   assert.deepEqual(lose(), ["saved"]);
   launch(game);
-  assert.equal(game.saveLeft, 0, "the same ball does not come back again");
-  game.phase = "ready";
-  assert.equal(game.ballNumber, 1);
-  for (const expected of ["next-ball", "next-ball", "over"]) {
+  assert.deepEqual(lose(), ["next-ball"]);
+  for (const expected of ["next-ball", "lost"]) {
     launch(game);
     game.saveLeft = 0;
     assert.deepEqual(lose(), [expected]);
   }
+});
+
+test("the goals follow each other, and the last one wins the world", () => {
+  const game = createGame(LEVELS[0]);
+  launch(game);
+  const b = game.bumpers[0];
+  for (let i = 0; i < 10; i++) {
+    assert.equal(currentGoal(game).type, "bumper");
+    game.balls = [{ ...game.balls[0], x: b.x, y: b.y + b.r + 12, vx: 0, vy: -300, inLane: false, rail: null }];
+    advance(game, 0.03);
+  }
+  assert.equal(currentGoal(game).type, "target");
+  game.goal = game.level.goals.length - 1;
+  game.done = 1;
+  const ramp = game.ramps[0];
+  game.balls = [{ ...game.balls[0], rail: { ramp, s: ramp.length - 1, v: 300 }, held: 0 }];
+  advance(game, 0.03);
+  assert.equal(game.phase, "won");
+  assert.equal(starsOf(game), 3);
+});
+
+test("a lit spring sends the ball out of a side trap one time", () => {
+  for (const [side, x] of [[0, 27], [1, 380]]) {
+    const game = createGame(LEVELS[0]);
+    launch(game);
+    game.saveLeft = 0;
+    const fall = () => {
+      game.balls = [{ ...game.balls[0], x, y: 690, vx: 0, vy: 200, inLane: false }];
+      for (let i = 0; i < 60 && game.phase === "play" && game.ball === 1; i++) advance(game, 1 / 60);
+    };
+    fall();
+    assert.equal(game.ball, 1);
+    assert.equal(game.kicks[side], false);
+    fall();
+    assert.equal(game.ball, 2);
+    assert.deepEqual(game.kicks, [true, true]);
+  }
+});
+
+// Browsers keep a script for one hour. One changed file without a new number gives a mix of old and new files.
+test("all files of the game have the same version number", () => {
+  const read = (file) => readFileSync(new URL(`../pinball/${file}`, import.meta.url), "utf8");
+  const page = [...read("index.html").matchAll(/(?:src|href)="\/pinball\/[\w/]+\.(?:js|css)(|\?[^"]*)"/g)];
+  const modules = ["game.js", "view.js", "sound.js", "display.js", "levels.js", "table.js"].flatMap((file) => [...read(file).matchAll(/from "\.\/[\w/]+\.js([^"]*)"/g)]);
+  assert.ok(page.length >= 5 && modules.length >= 7);
+  assert.match(page[0][1], /^\?v=\d+$/);
+  assert.deepEqual([...new Set([...page, ...modules].map((m) => m[1]))], [page[0][1]]);
 });

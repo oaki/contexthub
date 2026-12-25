@@ -471,17 +471,11 @@ h2 {
   stroke-linecap: round;
 }
 
-.visual-pinball svg {
-  width: auto;
+.visual-pinball img {
+  width: 100%;
   height: 100%;
-  max-width: 100%;
-  stroke: var(--ink);
-  stroke-width: 3;
-  stroke-linecap: round;
+  object-fit: cover;
 }
-
-.visual-pinball .flipper-edge { stroke-width: 22; }
-.visual-pinball .flipper { stroke: var(--lime); stroke-width: 16; }
 
 .card-content {
   max-width: 520px;
