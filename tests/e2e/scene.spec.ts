@@ -1,7 +1,11 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect as base, test } from './fixtures';
 
-const ready = (page: Page) => expect(page.locator('html')).toHaveClass(/has3d/, { timeout: 30_000 });
+// Without a graphics card (CI) the scene draws about one frame each second.
+const expect = base.configure({ timeout: 30_000 });
+test.describe.configure({ timeout: 240_000 });
+
+const ready = (page: Page) => expect(page.locator('html')).toHaveClass(/has3d/);
 const toStop = (page: Page, i: number) =>
   page.evaluate((i) => document.querySelectorAll('[data-stop]')[i].scrollIntoView({ block: 'center', behavior: 'instant' }), i);
 const state = (page: Page) => page.evaluate(() => window.__scene!.state);
@@ -111,10 +115,12 @@ test('with reduced motion a tap still launches the ball, and it stops again', as
   const clip = { x: 700, y: 100, width: 700, height: 700 };
   await page.mouse.click(1030, 450);
   const early = await page.screenshot({ clip });
-  await page.waitForTimeout(300);
-  expect((await page.screenshot({ clip })).equals(early)).toBe(false);
-  await page.waitForTimeout(8000);
-  const late = await page.screenshot({ clip });
-  await page.waitForTimeout(500);
-  expect((await page.screenshot({ clip })).equals(late)).toBe(true);
+  await expect.poll(async () => (await page.screenshot({ clip })).equals(early), { intervals: [300] }).toBe(false);
+  let last = early;
+  await expect.poll(async () => {
+    const now = await page.screenshot({ clip });
+    const still = now.equals(last);
+    last = now;
+    return still;
+  }, { timeout: 120_000, intervals: [2000] }).toBe(true);
 });
