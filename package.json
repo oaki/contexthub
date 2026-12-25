@@ -9,7 +9,7 @@
     "dev": "astro dev",
     "build": "astro build && node scripts/budget.mjs",
     "preview": "astro preview --port 4391",
-    "check": "tsc --noEmit",
+    "check": "astro sync && tsc --noEmit",
     "test": "vitest run && node --test tests/unit/pinball.test.mjs",
     "e2e": "playwright test",
     "lhci": "lhci autorun",
