@@ -1,0 +1,10 @@
+import { chromium } from '@playwright/test';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1350, height: 823 } });
+await p.route('https://analytics.saniolabs.com/**', (r) => r.abort());
+await p.route('**/fonts/*.woff2', async (r) => { await new Promise((x) => setTimeout(x, 1500)); await r.continue(); });
+await p.addInitScript(() => { window.s = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.s.push([e.value, e.sources.map((s) => [s.node?.nodeName, s.node?.textContent?.trim().slice(0, 40), s.previousRect.y, s.currentRect.y, s.previousRect.height, s.currentRect.height])]); }).observe({ type: 'layout-shift', buffered: true }); });
+await p.goto('http://localhost:4391/privacy/');
+await p.waitForTimeout(3000);
+console.log(JSON.stringify(await p.evaluate(() => window.s)));
+await b.close();

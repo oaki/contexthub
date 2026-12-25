@@ -1,11 +1,15 @@
 @font-face { font-family: 'Bricolage Grotesque'; src: url('/fonts/bricolage.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
 @font-face { font-family: 'Atkinson Hyperlegible'; src: url('/fonts/atkinson-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Atkinson Hyperlegible'; src: url('/fonts/atkinson-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+/* Stand-ins with the widths and heights of the web fonts, so that the text does not move when they arrive. */
+@font-face { font-family: 'Atkinson Fallback'; src: local('Arial'), local('Liberation Sans'), local('Roboto'); font-weight: 400; size-adjust: 98.8%; ascent-override: 96.2%; descent-override: 29.4%; line-gap-override: 0%; }
+@font-face { font-family: 'Atkinson Fallback'; src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold'); font-weight: 700; size-adjust: 99.9%; ascent-override: 95.1%; descent-override: 29%; line-gap-override: 0%; }
+@font-face { font-family: 'Bricolage Fallback'; src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold'); font-weight: 200 800; size-adjust: 91.4%; ascent-override: 101.7%; descent-override: 29.5%; line-gap-override: 0%; }
 :root {
   --paper: #EEF2F6; --white: #FFFFFF; --ink: #16233B; --ink-soft: #4A5872;
   --cobalt: #2B59FF; --sun: #FFC83D; --coral: #FF5A4E; --mint: #1FBF8F;
-  --display: 'Bricolage Grotesque', system-ui, sans-serif;
-  --body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --display: 'Bricolage Grotesque', 'Bricolage Fallback', sans-serif;
+  --body: 'Atkinson Hyperlegible', 'Atkinson Fallback', sans-serif;
   --gutter: clamp(1.25rem, 6vw, 5.5rem);
   --rule: rgba(22, 35, 59, .25);
 }
