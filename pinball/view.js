@@ -1,7 +1,7 @@
 // The 3D picture of the table. It only reads the game from table.js and never changes it.
 // Table units are scene units: x goes right, y of the table is z of the scene, and the height is y of the scene.
-import * as THREE from "./vendor/three.js?v=2";
-import { BALL, currentGoal, DEFLECTORS, DOME, FLIPPER, GATE, GUIDES, HEIGHT, LANE, mirror, railAt, SLINGS, WIDTH } from "./table.js?v=2";
+import * as THREE from "./vendor/three.js?v=3";
+import { BALL, currentGoal, DEFLECTORS, DOME, FLIPPER, GATE, GUIDES, HEIGHT, LANE, mirror, railAt, SLINGS, WIDTH } from "./table.js?v=3";
 
 const at = (x, y, z = 0) => new THREE.Vector3(x - WIDTH / 2, z, y - HEIGHT / 2);
 const RING = { x: 203, y: 506, r: 56, lamps: 20 };

@@ -1,10 +1,11 @@
 // Orbit Pinball on the page: the screens, the controls and the saved progress.
-// table.js has the rules, levels.js the worlds, view.js the 3D picture, sound.js the sound, display.js the dot display.
-import { createDisplay } from "./display.js?v=2";
-import { GOAL_NAMES, LEVELS } from "./levels.js?v=2";
-import { createSound } from "./sound.js?v=2";
-import { advance, BALLS, createGame, currentGoal, launch, starsOf } from "./table.js?v=2";
-import { createView } from "./view.js?v=2";
+// table.js has the rules, levels.js the worlds, view.js the 3D picture, sound.js the sounds, music.js the songs, display.js the dot display.
+import { createDisplay } from "./display.js?v=3";
+import { GOAL_NAMES, LEVELS } from "./levels.js?v=3";
+import { MENU_SONG, SONGS } from "./music.js?v=3";
+import { createSound } from "./sound.js?v=3";
+import { advance, BALLS, createGame, currentGoal, launch, starsOf } from "./table.js?v=3";
+import { createView } from "./view.js?v=3";
 
 const $ = (id) => document.getElementById(id);
 const stage = $("stage");
@@ -45,6 +46,7 @@ const sound = createSound();
 const display = createDisplay($("display"));
 sound.set("effects", saved.effects);
 sound.set("music", saved.music);
+sound.music(MENU_SONG);
 
 function show(name) {
   state = name;
@@ -115,7 +117,7 @@ function start() {
   show("play");
   $("goal").textContent = game.level.goals[0].text;
   display.flash(`WORLD ${index + 1}`, LEVELS[index].name, 1.8);
-  sound.music(LEVELS[index].music);
+  sound.music(SONGS[index]);
   say(`World ${index + 1}, ${LEVELS[index].name}. ${game.level.goals[0].text}.`);
   count("pinball_game_started");
   document.activeElement?.blur();
@@ -124,7 +126,7 @@ function start() {
 }
 function toMenu() {
   clearTimeout(endTimer);
-  sound.music(null);
+  sound.music(MENU_SONG, true);
   wake?.release().catch(() => {});
   wake = null;
   show("menu");
@@ -143,7 +145,7 @@ function pause() {
 function resume() {
   if (state !== "pause") return;
   show("play");
-  sound.music(LEVELS[index].music);
+  sound.music(SONGS[index], true);
   document.activeElement?.blur();
 }
 
@@ -170,6 +172,9 @@ function finish(won) {
   // A player who still taps when the game ends does not press a button by mistake.
   endTimer = setTimeout(() => {
     show("end");
+    sound.music(MENU_SONG, true);
+    if (won) for (let i = 0; i < n; i++) sound.play("star", { index: i });
+    else if (game.score > before) sound.play("best");
     (won && !last ? $("next") : $("again")).focus({ preventScroll: true });
   }, won ? 2600 : 1300);
 }
@@ -263,9 +268,13 @@ function hold(id, side) {
 function release(id) {
   if (holds.delete(id)) moveFlippers();
 }
+let pulled = 0;
 const power = () => (charge === null ? 0 : Math.min(1, (performance.now() - charge) / 1000));
 function pull() {
-  if (state === "play" && game.phase === "ready" && charge === null) charge = performance.now();
+  if (state === "play" && game.phase === "ready" && charge === null) {
+    charge = performance.now();
+    pulled = 0;
+  }
 }
 function letGo() {
   if (charge === null) return;
@@ -367,8 +376,41 @@ for (const key of ["effects", "music", "slow"]) {
     saved[key] = box.checked;
     if (key !== "slow") sound.set(key, box.checked);
     save();
+    drawMute();
   });
 }
+/** The button in the menu switches the sounds and the music together. */
+function drawMute() {
+  const on = saved.effects || saved.music;
+  $("mute").setAttribute("aria-pressed", String(on));
+}
+$("mute").addEventListener("click", () => {
+  const on = !(saved.effects || saved.music);
+  for (const key of ["effects", "music"]) {
+    saved[key] = on;
+    $(`set-${key}`).checked = on;
+    sound.set(key, on);
+  }
+  save();
+  drawMute();
+  sound.unlock();
+  sound.play("tap");
+});
+drawMute();
+
+// The game as an app: "Install" is on the browsers that offer it, and sw.js keeps the files for a game with no connection.
+let offer = null;
+addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  offer = event;
+  $("install").hidden = false;
+});
+addEventListener("appinstalled", () => ($("install").hidden = true));
+press("install", () => {
+  offer?.prompt();
+  offer = null;
+  $("install").hidden = true;
+});
 if (document.fullscreenEnabled) {
   $("fullscreen").hidden = false;
   press("fullscreen", () => (document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen()).catch(() => {}));
@@ -379,6 +421,23 @@ document.addEventListener("visibilitychange", () => {
   pause();
   sound.suspend();
 });
+
+/** The sounds that follow the picture: the ball that rolls, the spring, and a faster song when there is more to do. */
+function listen() {
+  const live = state === "play" && game.phase === "play";
+  let fast = 0;
+  let steel = false;
+  if (live) for (const ball of game.balls) {
+    const speed = ball.rail ? Math.abs(ball.rail.v) : Math.hypot(ball.vx, ball.vy);
+    if (speed > fast) [fast, steel] = [speed, Boolean(ball.rail)];
+  }
+  sound.roll(fast, steel);
+  if (state === "play") sound.energy(game.balls.length > 1 || game.goal === game.level.goals.length - 1 ? 1 : 0);
+  if (charge !== null && power() >= pulled + 0.09) {
+    pulled = power();
+    sound.play("pull", { power: pulled });
+  }
+}
 
 let last = 0;
 let seen = true;
@@ -392,6 +451,7 @@ function frame(now) {
     const goal = currentGoal(game);
     display.draw({ left: `BALL ${game.ball}`, right: game.saveLeft > 0 && game.phase === "play" ? "SAFE" : `WORLD ${index + 1}`, score: String(game.score), goal: goal ? `${goal.name ?? GOAL_NAMES[goal.type]} ${game.done}/${goal.count}` : "", share: goal ? game.done / goal.count : 1, colour: LEVELS[index].colours.accent }, seconds);
   }
+  listen();
   $("launch").style.setProperty("--power", power());
   view.draw(game, state === "pause" ? 0 : seconds, { state: state === "pause" ? "play" : state, charge: power() });
 }
@@ -410,8 +470,13 @@ async function begin() {
   choose(index);
   show("menu");
   new ResizeObserver(fit).observe(stage);
-  new IntersectionObserver(([entry]) => (seen = entry.isIntersecting)).observe(stage);
+  new IntersectionObserver(([entry]) => {
+    seen = entry.isIntersecting;
+    // A person who reads the text below the game does not need the music.
+    if (state === "menu") sound.music(seen ? MENU_SONG : null, true);
+  }).observe(stage);
   stage.classList.add("ready");
   requestAnimationFrame(frame);
+  navigator.serviceWorker?.register("/pinball/sw.js", { scope: "/pinball/" }).catch(() => {});
 }
 begin();

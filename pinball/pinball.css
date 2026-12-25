@@ -80,7 +80,11 @@ html.playing #stage { position: fixed; inset: 0; z-index: 10; height: auto; }
 /* The menu */
 #menu { position: absolute; inset: 0; pointer-events: none; }
 #menu > * { pointer-events: auto; }
-.bar { position: absolute; top: calc(10px + var(--top)); left: calc(12px + var(--left)); right: calc(12px + var(--right)); display: flex; justify-content: space-between; pointer-events: none; }
+.bar { position: absolute; top: calc(10px + var(--top)); left: calc(12px + var(--left)); right: calc(12px + var(--right)); display: flex; gap: 8px; pointer-events: none; }
+.bar .home:first-child { margin-right: auto; }
+.bar .home { white-space: nowrap; }
+@media (max-width: 350px) { .bar .home { padding: 0 8px; } }
+#mute[aria-pressed="true"] .off, #mute[aria-pressed="false"] .waves { display: none; }
 .bar > * { pointer-events: auto; }
 .home { display: inline-flex; align-items: center; min-height: 48px; padding: 0 14px; border: 2px solid var(--edge); border-radius: 12px; background: rgba(17, 24, 54, 0.88); font-size: 0.95rem; font-weight: 700; text-decoration: none; }
 #logo {

@@ -30,12 +30,12 @@
     <meta name="apple-mobile-web-app-title" content="Orbit Pinball" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="preload" href="/pinball/vendor/chakra-petch-latin-700-italic.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="modulepreload" href="/pinball/vendor/three.js?v=2" />
-    <link rel="modulepreload" href="/pinball/view.js?v=2" />
-    <link rel="modulepreload" href="/pinball/table.js?v=2" />
-    <link rel="stylesheet" href="/pinball/pinball.css?v=2" />
+    <link rel="modulepreload" href="/pinball/vendor/three.js?v=3" />
+    <link rel="modulepreload" href="/pinball/view.js?v=3" />
+    <link rel="modulepreload" href="/pinball/table.js?v=3" />
+    <link rel="stylesheet" href="/pinball/pinball.css?v=3" />
     <script defer src="https://analytics.saniolabs.com/script.js" data-website-id="ba521159-285d-49e6-874c-9da9883f07b8" data-domains="contexthub.uk,www.contexthub.uk,abakus.contexthub.uk,math.contexthub.uk,memory-puzzle-game3.contexthub.uk"></script>
-    <script type="module" src="/pinball/game.js?v=2"></script>
+    <script type="module" src="/pinball/game.js?v=3"></script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -85,6 +85,8 @@
         <div id="menu">
           <div class="bar">
             <a class="home" href="/">All games</a>
+            <button type="button" class="home" id="install" hidden>Install</button>
+            <button type="button" class="round" id="mute" aria-label="Sounds and music" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" /><path class="waves" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" /><path class="off" d="M16 9.5l5 5M21 9.5l-5 5" /></svg></button>
             <button type="button" class="round" id="fullscreen" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg></button>
           </div>
           <h1 id="logo">Orbit <br />Pinball</h1>
@@ -136,6 +138,7 @@
           <li><strong>Follow the goal:</strong> Read the display to see what to hit, then look for the lamps on the table to see where it is. Complete all goals to finish the world.</li>
           <li><strong>Use the side springs:</strong> A red lamp in a side lane shows that the spring in that lane is ready. The spring sends the ball back one time. To make the two springs ready again, collect all stars on the table.</li>
           <li><strong>Get three stars:</strong> You have three balls in each world. To get three stars, finish the world with the first ball.</li>
+          <li><strong>Set the sound:</strong> Use the loudspeaker button to set the sounds and the music to off or on together. To set only one of them, open the pause menu.</li>
         </ul>
 
         <h2>The six worlds</h2>
@@ -148,8 +151,12 @@
           <li><strong>Robot King:</strong> Break the shield, then hit the robot until it falls.</li>
         </ol>
 
+        <h2>Play it as an app</h2>
+        <p>You can put Orbit Pinball on your Home Screen and open it as an app. On an iPhone or iPad, open the Share menu in Safari and select Add to Home Screen. Your game progress in Safari does not move to this app. On an Android phone or a computer, look at the top of the game. If your browser shows the Install button there, select it.</p>
+        <p>After you open the game one time, you can also play without an internet connection. The browser keeps a copy of the game files.</p>
+
         <h2>For grown-ups</h2>
-        <p>Orbit Pinball is free, with no adverts, no account and nothing to buy. It is a browser game for players aged about 10 and up. If the game is too fast, open the pause menu and tick Slower ball. The game keeps the open worlds, stars, best scores and settings only in this browser. To add the game to the Home Screen of an iPhone or iPad, open the Share menu in Safari.</p>
+        <p>Orbit Pinball is free, with no adverts, no account and nothing to buy. It is a browser game for players aged about 10 and up. If the game is too fast, open the pause menu and tick Slower ball. The game keeps the open worlds, stars, best scores and settings only in this browser.</p>
 
         <h2>More games</h2>
         <ul class="games">

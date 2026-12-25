@@ -1,6 +1,6 @@
 // Plays Orbit Pinball without a page:  node --test tests/
 import assert from "node:assert/strict";
-import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -169,8 +169,45 @@ test("a lit spring sends the ball out of a side trap one time", () => {
 test("all files of the game have the same version number", () => {
   const read = (file) => readFileSync(new URL(`../pinball/${file}`, import.meta.url), "utf8");
   const page = [...read("index.html").matchAll(/(?:src|href)="\/pinball\/[\w/]+\.(?:js|css)(|\?[^"]*)"/g)];
-  const modules = ["game.js", "view.js", "sound.js", "display.js", "levels.js", "table.js"].flatMap((file) => [...read(file).matchAll(/from "\.\/[\w/]+\.js([^"]*)"/g)]);
+  const modules = ["game.js", "view.js", "sound.js", "music.js", "display.js", "levels.js", "table.js"].flatMap((file) => [...read(file).matchAll(/from "\.\/[\w/]+\.js([^"]*)"/g)]);
   assert.ok(page.length >= 5 && modules.length >= 7);
   assert.match(page[0][1], /^\?v=\d+$/);
   assert.deepEqual([...new Set([...page, ...modules].map((m) => m[1]))], [page[0][1]]);
+});
+
+test("the songs are in time and in tune", async () => {
+  copyFileSync(new URL("../pinball/music.js", import.meta.url), join(folder, "music.js"));
+  const { MENU_SONG, SONGS, chord, parseBar, partOf } = await import(join(folder, "music.js"));
+  assert.equal(SONGS.length, LEVELS.length);
+  for (const [i, song] of [MENU_SONG, ...SONGS].entries()) {
+    assert.equal(song.chords.length, 8);
+    assert.equal(song.melody.length, 8);
+    song.melody.forEach((bar, n) => {
+      const notes = parseBar(bar);
+      const where = `song ${i}, bar ${n + 1}`;
+      assert.equal(notes.reduce((sum, note) => sum + note.length, 0), 16, where);
+      for (const { note, length } of notes) assert.ok(length > 0 && (note === null || (note >= 60 && note <= 90)), where);
+      assert.ok(chord(song.chords[n]).some((c) => (c - notes[0].note) % 12 === 0), `${where}: the first note is not in the chord`);
+      // The long notes agree with the chord. A sixth, a seventh and a ninth are allowed, a half step above a chord note is not.
+      for (const { note, length } of notes) if (note && length >= 4) for (const c of chord(song.chords[n])) assert.notEqual((((note - c) % 12) + 12) % 12, 1, `${where}: a long note is a half step above a chord note`);
+    });
+  }
+  assert.deepEqual([0, 4, 12, 20, 28, 36].map(partOf), ["intro", "melody", "break", "full", "melody", "break"]);
+});
+
+// A file that is not in the list of sw.js is missing when there is no connection.
+test("the app keeps each file that the game uses", () => {
+  const read = (file) => readFileSync(new URL(`../pinball/${file}`, import.meta.url), "utf8");
+  const worker = read("sw.js");
+  const version = worker.match(/const VERSION = (\d+);/)[1];
+  assert.ok(read("index.html").includes(`/pinball/game.js?v=${version}"`), "sw.js and the page have the same version number");
+  const list = (name) => JSON.parse(worker.match(new RegExp(`const ${name} = (\\[.*?\\])\\.map`))[1]);
+  const kept = new Set([...list("SCRIPTS"), ...list("OTHERS")]);
+  for (const file of kept) assert.ok(existsSync(new URL(`../pinball/${file}`, import.meta.url)), `${file} does not exist`);
+  const used = ["pinball.css", "game.js", "manifest.json"];
+  for (const file of ["game.js", "view.js", "sound.js"]) used.push(...[...read(file).matchAll(/from "\.\/([\w/]+\.js)/g)].map((m) => m[1]));
+  used.push(...[...read("pinball.css").matchAll(/url\("?(?:\/pinball\/|\.\/)?([^")]+\.woff2)/g)].map((m) => m[1]));
+  used.push(...JSON.parse(read("manifest.json")).icons.map((icon) => icon.src.replace("/pinball/", "")));
+  assert.ok(used.length > 14);
+  for (const file of used) assert.ok(kept.has(file), `${file} is not in the list of sw.js`);
 });

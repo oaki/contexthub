@@ -28,7 +28,6 @@ export const LEVELS = [
       { type: "ramp", count: 2, text: "Shoot the ramp to start the rocket" },
     ],
     colours: { sky: ["#071236", "#1c4c9c"], floor: ["#0c1f5c", "#1f63c9"], line: "#7fd4ff", neon: "#22c8ff", accent: "#ff8a1f", bumper: "#ff5a1f", ramp: "#38d6ff", solid: "#24448f" },
-    music: { tempo: 116, root: 45, scale: [0, 3, 5, 7, 10], bass: [0, 0, 3, 5] },
   },
   {
     name: "Jungle Moon",
@@ -45,7 +44,6 @@ export const LEVELS = [
       { type: "ramp", count: 3, text: "Shoot the ramp three times" },
     ],
     colours: { sky: ["#03211c", "#0d6b4a"], floor: ["#063a2c", "#12845a"], line: "#a8ffb0", neon: "#3dff8a", accent: "#ffd23d", bumper: "#ff3d9a", ramp: "#c6ff3d", solid: "#1b5e45" },
-    music: { tempo: 104, root: 43, scale: [0, 2, 5, 7, 9], bass: [0, 5, 0, 7] },
   },
   {
     name: "Frozen Comet",
@@ -61,7 +59,6 @@ export const LEVELS = [
       { type: "bumper", count: 25, text: "Hit the bumpers to break the ice" },
     ],
     colours: { sky: ["#0a1f3d", "#5fb4dd"], floor: ["#123a6b", "#4fa9d6"], line: "#ffffff", neon: "#d8f7ff", accent: "#ff5db1", bumper: "#7a5cff", ramp: "#c9f3ff", solid: "#3f7fb8" },
-    music: { tempo: 96, root: 48, scale: [0, 2, 4, 7, 9], bass: [0, 7, 5, 4] },
   },
   {
     name: "Lava Planet",
@@ -78,7 +75,6 @@ export const LEVELS = [
       { type: "ramp", count: 5, text: "Shoot the ramps five more times to escape" },
     ],
     colours: { sky: ["#1f0508", "#8a1c0c"], floor: ["#3a0a0a", "#a02a0c"], line: "#ffb347", neon: "#ff5a1f", accent: "#ffd23d", bumper: "#ffb400", ramp: "#ff8a3d", solid: "#5b1a12" },
-    music: { tempo: 128, root: 41, scale: [0, 3, 5, 6, 10], bass: [0, 0, 6, 5] },
   },
   {
     name: "Crystal Galaxy",
@@ -98,7 +94,6 @@ export const LEVELS = [
       { type: "hole", count: 3, text: "Go through the black hole three more times" },
     ],
     colours: { sky: ["#12052e", "#6b1fa8"], floor: ["#210a52", "#7a26c9"], line: "#ff9df2", neon: "#ff3df0", accent: "#3dfff0", bumper: "#3d8bff", ramp: "#ff8af5", solid: "#43208a" },
-    music: { tempo: 110, root: 46, scale: [0, 2, 3, 7, 8], bass: [0, 8, 3, 7] },
   },
   {
     name: "Robot King",
@@ -116,6 +111,5 @@ export const LEVELS = [
       { type: "boss", count: 10, text: "Hit the Robot King until it falls" },
     ],
     colours: { sky: ["#0d0d1a", "#3a3f66"], floor: ["#17182e", "#40466f"], line: "#ff5c6c", neon: "#ff2e4d", accent: "#35f0c0", bumper: "#ff2e4d", ramp: "#35f0c0", solid: "#3b4063" },
-    music: { tempo: 134, root: 40, scale: [0, 3, 5, 7, 10], bass: [0, 0, 1, 0] },
   },
 ];
