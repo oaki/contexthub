@@ -1,2 +1,8 @@
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/
+.lighthouseci/
+.superpowers/
 .DS_Store
-*.log

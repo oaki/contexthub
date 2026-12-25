@@ -1,0 +1,35 @@
+---
+import '../styles/home.css';
+import AgesTable from '../components/AgesTable.astro';
+import BlogTeasers from '../components/BlogTeasers.astro';
+import Faq from '../components/Faq.astro';
+import GameChapter from '../components/GameChapter.astro';
+import Hero from '../components/Hero.astro';
+import Parents from '../components/Parents.astro';
+import { faq } from '../data/faq';
+import { games } from '../data/games';
+import Base from '../layouts/Base.astro';
+import { homeJsonLd } from '../lib/schema';
+---
+<Base
+  title="Maths and memory games for children | ContextHub"
+  ogTitle="Maths, memory and pinball games for children"
+  description="Add on a soroban abacus, practise counting and sums, match picture pairs or play 3D pinball. Four free browser games. No account or payment needed to play."
+  path="/"
+  jsonLd={homeJsonLd(games, faq)}
+>
+  <canvas slot="stage" id="stage" aria-hidden="true"></canvas>
+  <Hero />
+  <div id="games">
+    {games.map((game) => <GameChapter game={game} />)}
+  </div>
+  <Parents />
+  <AgesTable />
+  <BlogTeasers />
+  <Faq />
+</Base>
+
+<script>
+  import { boot } from '../scene/boot';
+  boot();
+</script>

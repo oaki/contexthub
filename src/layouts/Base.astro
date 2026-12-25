@@ -1,0 +1,78 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import { absolute, SITE_NAME } from '../lib/seo';
+
+type Props = {
+  title: string;
+  description: string;
+  path: string;
+  jsonLd?: object;
+  ogTitle?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+};
+const { title, description, path, jsonLd, ogTitle = title, ogType = 'website', noindex = false } = Astro.props;
+const image = absolute('/og-image.png');
+const imageAlt = 'ContextHub: maths and memory games for children aged about 4 to 8. No account needed to play, and no adverts. Drawings of an abacus, the sum 3 + 7 and four cards showing two pairs of matching shapes.';
+// "<" escaped, so that a title cannot close the script element.
+const json = jsonLd && JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
+const current = (prefix: string) => (path.startsWith(prefix) ? 'page' : undefined);
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={absolute(path)} />}
+    <meta name="theme-color" content="#EEF2F6" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:url" content={absolute(path)} />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="alternate" type="application/rss+xml" title="ContextHub blog" href="/rss.xml" />
+    <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline defer src="https://analytics.saniolabs.com/script.js" data-website-id="ba521159-285d-49e6-874c-9da9883f07b8" data-domains="contexthub.uk,www.contexthub.uk,abakus.contexthub.uk,math.contexthub.uk,memory-puzzle-game3.contexthub.uk"></script>
+    {json && <script is:inline type="application/ld+json" set:html={json} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+    <slot name="stage" />
+    <div class="wrap">
+      <header class="top">
+        <a class="logo" href="/">ContextHub</a>
+        <nav aria-label="Main">
+          <a href="/#games">Games</a>
+          <a href="/#parents">Parents</a>
+          <a href="/blog/" aria-current={current('/blog/')}>Blog</a>
+        </nav>
+      </header>
+      <main id="main">
+        <slot />
+      </main>
+      <footer class="foot">
+        <b>ContextHub</b>
+        <p><a href="mailto:hello@contexthub.uk">hello@contexthub.uk</a></p>
+        <p><a href="https://www.chess-analysis.com/">Chess analysis for grown-ups</a></p>
+        <p>We count visits without cookies. <a href="/privacy/" aria-current={current('/privacy/')}>Privacy</a></p>
+        <p>© 2026 ContextHub, an independent project.</p>
+      </footer>
+    </div>
+  </body>
+</html>

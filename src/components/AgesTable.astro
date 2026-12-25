@@ -1,0 +1,16 @@
+---
+import { agesShort, games } from '../data/games';
+---
+<section class="ages">
+  <h2>Which game for which age</h2>
+  <div class="scroll" tabindex="0" role="region" aria-label="Games by age">
+    <table>
+      <thead><tr><th scope="col">Game</th><th scope="col">Ages</th><th scope="col">What children practise</th><th scope="col"><span class="sr">Link</span></th></tr></thead>
+      <tbody>
+        {games.map((g) => (
+          <tr><th scope="row">{g.name}</th><td>{agesShort(g)}</td><td>{g.practises}</td><td><a href={g.url} data-umami-event={g.event}>Play<span class="sr"> {g.name}</span></a></td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>

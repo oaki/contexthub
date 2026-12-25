@@ -1,0 +1,66 @@
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; opacity: 0; transition: opacity .5s; pointer-events: none; }
+.has3d #stage { opacity: var(--stage, 1); transition: none; }
+.no3d #stage { display: none; }
+
+.hero { min-height: calc(100svh - 4.5rem); padding: 0 var(--gutter) 3rem; display: grid; align-content: center; position: relative; }
+.hero-copy { max-width: 36rem; }
+.hero h1 { font-size: clamp(2.75rem, 7.2vw, 5.75rem); }
+.hero .lede { margin-top: 1.5rem; font-size: 1.1875rem; color: var(--ink-soft); }
+.reads { margin-top: 1.5rem; font-weight: 700; }
+.reads output { font: 700 1.5rem/1 var(--display); color: var(--cobalt); font-variant-numeric: tabular-nums; padding: 0 .15em; }
+/* Hints for the 3D demos only show once the 3D layer is running. */
+/* Their space is kept, so that nothing moves when they appear. */
+.reads, .try { visibility: hidden; }
+.has3d .reads, .has3d .try { visibility: visible; }
+.quick { list-style: none; margin: 2rem 0 0; padding: 0; max-width: 30rem; border-top: 2px solid var(--ink); }
+.quick a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
+.quick b { font: 700 1.3125rem/1.1 var(--display); letter-spacing: -.02em; }
+.quick span { color: var(--ink-soft); white-space: nowrap; }
+.quick a:hover b { color: var(--cobalt); }
+.poster { position: absolute; right: calc(var(--gutter) + 2vw); top: 50%; width: min(34vw, 26rem); height: auto; transform: translateY(-50%); pointer-events: none; }
+.has3d .poster { display: none; }
+
+.chapter { min-height: 100svh; padding: 4rem var(--gutter); display: grid; align-content: center; }
+.chapter-copy { max-width: 30rem; }
+.chapter h2 { font-size: clamp(2.5rem, 5.6vw, 4.5rem); }
+.age { margin-top: .9rem; font-weight: 700; color: var(--ink-soft); }
+.chapter p.about { margin-top: 1.25rem; font-size: 1.1875rem; }
+.chapter .btn { margin-top: 1.75rem; }
+.try { margin-top: 1.25rem; color: var(--ink-soft); }
+
+@media (max-width: 859px) {
+  /* On a phone the object sits in the top of the screen, in front of the text that scrolls past it. */
+  #stage { z-index: 2; }
+  .hero { padding-top: 40svh; align-content: start; }
+  .poster { left: 50%; right: auto; top: 0; width: min(60vw, 34svh); transform: translateX(-50%); }
+  .chapter { align-content: end; padding-bottom: 9svh; padding-top: 50svh; }
+  .no3d .chapter { padding-top: 4rem; min-height: auto; }
+}
+
+.parents { background: var(--sun); padding: clamp(4rem, 10vw, 8rem) var(--gutter); display: grid; grid-template-columns: auto 1fr; gap: clamp(1.5rem, 6vw, 6rem); align-items: center; position: relative; }
+.zero { font: 800 clamp(11rem, 34vw, 26rem)/.72 var(--display); letter-spacing: -.06em; margin: 0; }
+.parents h2 { font-size: clamp(2rem, 4.4vw, 3.5rem); }
+.parents ul { list-style: none; margin: 1.75rem 0 0; padding: 0; font: 700 clamp(1.25rem, 2.4vw, 1.75rem)/1.2 var(--display); letter-spacing: -.02em; }
+.parents li { padding: .6rem 0; border-bottom: 2px solid var(--ink); }
+.parents p { margin-top: 1.5rem; }
+@media (max-width: 700px) { .parents { grid-template-columns: 1fr; } .zero { font-size: 13rem; } }
+
+.ages, .faq { background: var(--white); padding: clamp(4rem, 9vw, 7rem) var(--gutter); }
+.ages h2, .blog h2, .faq h2 { font-size: clamp(2rem, 4.4vw, 3.5rem); }
+.ages .scroll { overflow-x: auto; margin-top: 2rem; position: relative; }
+.ages table { border-collapse: collapse; width: 100%; min-width: 34rem; }
+.ages th, .ages td { text-align: left; padding: 1rem 1.25rem 1rem 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
+.ages thead th { border-bottom: 2px solid var(--ink); color: var(--ink-soft); font-weight: 700; font-size: .95rem; }
+.ages tbody th { font: 700 1.3125rem/1.1 var(--display); letter-spacing: -.02em; }
+.ages td a { font-weight: 700; color: var(--cobalt); text-underline-offset: .25em; display: inline-block; padding: .25rem 0; }
+
+.blog { padding: clamp(4rem, 9vw, 7rem) var(--gutter); }
+.blog .more { margin-top: 2.5rem; font-weight: 700; }
+
+.faq .list { margin-top: 2rem; max-width: 46rem; border-top: 2px solid var(--ink); }
+.faq details { border-bottom: 1px solid var(--rule); }
+.faq summary { cursor: pointer; padding: 1.1rem 2.5rem 1.1rem 0; font: 700 1.3125rem/1.2 var(--display); letter-spacing: -.02em; list-style: none; position: relative; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; position: absolute; right: .25rem; top: .9rem; font-size: 1.75rem; line-height: 1; }
+.faq details[open] summary::after { content: '\2212'; }
+.faq details p { padding: 0 0 1.25rem; }

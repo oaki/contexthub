@@ -8,7 +8,7 @@ import { test } from "node:test";
 // The page has no package.json, so Node gets the modules from a folder that has one.
 const folder = mkdtempSync(join(tmpdir(), "pinball-"));
 writeFileSync(join(folder, "package.json"), '{"type":"module"}');
-for (const file of ["table.js", "levels.js"]) copyFileSync(new URL(`../pinball/${file}`, import.meta.url), join(folder, file));
+for (const file of ["table.js", "levels.js"]) copyFileSync(new URL(`../../public/pinball/${file}`, import.meta.url), join(folder, file));
 const { advance, BALL, createGame, currentGoal, FLIPPER, HEIGHT, launch, starsOf } = await import(join(folder, "table.js"));
 const { LEVELS } = await import(join(folder, "levels.js"));
 
@@ -167,7 +167,7 @@ test("a lit spring sends the ball out of a side trap one time", () => {
 
 // Browsers keep a script for one hour. One changed file without a new number gives a mix of old and new files.
 test("all files of the game have the same version number", () => {
-  const read = (file) => readFileSync(new URL(`../pinball/${file}`, import.meta.url), "utf8");
+  const read = (file) => readFileSync(new URL(`../../public/pinball/${file}`, import.meta.url), "utf8");
   const page = [...read("index.html").matchAll(/(?:src|href)="\/pinball\/[\w/]+\.(?:js|css)(|\?[^"]*)"/g)];
   const modules = ["game.js", "view.js", "sound.js", "music.js", "display.js", "levels.js", "table.js"].flatMap((file) => [...read(file).matchAll(/from "\.\/[\w/]+\.js([^"]*)"/g)]);
   assert.ok(page.length >= 5 && modules.length >= 7);
@@ -176,7 +176,7 @@ test("all files of the game have the same version number", () => {
 });
 
 test("the songs are in time and in tune", async () => {
-  copyFileSync(new URL("../pinball/music.js", import.meta.url), join(folder, "music.js"));
+  copyFileSync(new URL("../../public/pinball/music.js", import.meta.url), join(folder, "music.js"));
   const { MENU_SONG, SONGS, chord, parseBar, partOf } = await import(join(folder, "music.js"));
   assert.equal(SONGS.length, LEVELS.length);
   for (const [i, song] of [MENU_SONG, ...SONGS].entries()) {
@@ -197,13 +197,13 @@ test("the songs are in time and in tune", async () => {
 
 // A file that is not in the list of sw.js is missing when there is no connection.
 test("the app keeps each file that the game uses", () => {
-  const read = (file) => readFileSync(new URL(`../pinball/${file}`, import.meta.url), "utf8");
+  const read = (file) => readFileSync(new URL(`../../public/pinball/${file}`, import.meta.url), "utf8");
   const worker = read("sw.js");
   const version = worker.match(/const VERSION = (\d+);/)[1];
   assert.ok(read("index.html").includes(`/pinball/game.js?v=${version}"`), "sw.js and the page have the same version number");
   const list = (name) => JSON.parse(worker.match(new RegExp(`const ${name} = (\\[.*?\\])\\.map`))[1]);
   const kept = new Set([...list("SCRIPTS"), ...list("OTHERS")]);
-  for (const file of kept) assert.ok(existsSync(new URL(`../pinball/${file}`, import.meta.url)), `${file} does not exist`);
+  for (const file of kept) assert.ok(existsSync(new URL(`../../public/pinball/${file}`, import.meta.url)), `${file} does not exist`);
   const used = ["pinball.css", "game.js", "manifest.json"];
   for (const file of ["game.js", "view.js", "sound.js"]) used.push(...[...read(file).matchAll(/from "\.\/([\w/]+\.js)/g)].map((m) => m[1]));
   used.push(...[...read("pinball.css").matchAll(/url\("?(?:\/pinball\/|\.\/)?([^")]+\.woff2)/g)].map((m) => m[1]));

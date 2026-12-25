@@ -1,0 +1,17 @@
+---
+import { agesShort, games } from '../data/games';
+import AbacusPoster from './AbacusPoster.astro';
+---
+<section class="hero" data-stop>
+  <div class="hero-copy">
+    <h1>Maths and memory games for children</h1>
+    <p class="lede">Four free games that run in the browser. No account, no adverts, nothing to install.</p>
+    <p class="reads">The abacus reads <output id="reads">37</output>. Tap a bead to change it.</p>
+    <ul class="quick" aria-label="Play a game">
+      {games.map((g) => (
+        <li><a href={g.url} data-umami-event={g.event}><b>{g.name}</b><span>ages {agesShort(g)}</span></a></li>
+      ))}
+    </ul>
+  </div>
+  <AbacusPoster />
+</section>

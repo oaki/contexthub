@@ -1,0 +1,30 @@
+.policy { padding: 0 var(--gutter); }
+.policy-head { padding: clamp(2rem, 6vw, 4rem) 0 2.5rem; border-bottom: 2px solid var(--ink); }
+.policy-head h1 { max-width: 22ch; font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.02; }
+.policy-date { margin-top: 1.25rem; font-weight: 700; color: var(--ink-soft); }
+.policy-head .intro { margin-top: 1rem; }
+.policy-layout { display: grid; grid-template-columns: 16rem minmax(0, 42rem); gap: 4.5rem; padding: 3.5rem 0 6rem; }
+.policy-nav { position: sticky; top: 1.5rem; align-self: start; }
+.policy-nav h2 { margin-bottom: .9rem; font-size: 1rem; letter-spacing: 0; }
+.policy-nav ul { margin: 0; padding: 0; list-style: none; border-left: 2px solid var(--ink); }
+.policy-nav a { display: block; padding: .4rem 0 .4rem 1rem; font-size: .95rem; line-height: 1.35; text-decoration: none; }
+.policy-nav a:hover { text-decoration: underline; }
+.policy-text section { scroll-margin-top: 1.5rem; }
+.policy-text section + section { margin-top: 3.5rem; }
+.policy-text h2 { margin-bottom: 1.1rem; font-size: clamp(1.6rem, 2.6vw, 2.2rem); line-height: 1.1; }
+.policy-text p { margin-bottom: 1.1rem; max-width: none; }
+.policy-text ul { margin: 0 0 1.1rem; padding-left: 1.3em; }
+.policy-text li + li { margin-top: .5rem; }
+.policy-text a, .policy-head a { text-decoration-color: var(--cobalt); text-decoration-thickness: 2px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.policy-text .policy-short { padding: 1.75rem 1.9rem .75rem; border-radius: 12px; background: var(--sun); }
+.policy code { padding: 1px 5px; border-radius: 3px; background: var(--white); font-size: .9em; overflow-wrap: anywhere; }
+.policy-table { width: 100%; margin: .5rem 0 1.1rem; border-collapse: collapse; background: var(--white); font-size: 1rem; line-height: 1.5; }
+.policy-table th, .policy-table td { padding: .75rem .9rem; border: 1px solid var(--rule); text-align: left; vertical-align: top; }
+@media (max-width: 900px) {
+  .policy-layout { grid-template-columns: minmax(0, 1fr); gap: 2.75rem; padding-top: 2.5rem; }
+  .policy-nav { position: static; }
+}
+@media (max-width: 560px) {
+  .policy-text .policy-short { padding: 1.4rem 1.25rem .4rem; }
+  .policy-table th, .policy-table td { padding: .6rem .5rem; }
+}

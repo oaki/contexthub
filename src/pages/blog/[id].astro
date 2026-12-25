@@ -1,0 +1,40 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import '../../styles/posts.css';
+import Base from '../../layouts/Base.astro';
+import { colourOf, gameOf, publishedPosts } from '../../lib/posts';
+import { articleJsonLd } from '../../lib/schema';
+import { AUTHOR, isoDay, longDate, SITE_NAME } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  return (await publishedPosts()).map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+type Props = { post: CollectionEntry<'blog'> };
+const { post } = Astro.props;
+const { title, description, pubDate, updatedDate = pubDate, game } = post.data;
+const { Content } = await render(post);
+const played = gameOf(game);
+// The brand only when the whole title stays short enough for a search result.
+const full = `${title} | ${SITE_NAME}`;
+---
+<Base
+  title={full.length <= 60 ? full : title}
+  ogTitle={title}
+  ogType="article"
+  description={description}
+  path={`/blog/${post.id}/`}
+  jsonLd={articleJsonLd({ ...post.data, id: post.id })}
+>
+  <article class="page article" style={`--c: var(--${colourOf(game)})`}>
+    <header>
+      <h1>{title}</h1>
+      <p class="byline">
+        By {AUTHOR}. Published <time datetime={isoDay(pubDate)}>{longDate(pubDate)}</time>,
+        last changed <time datetime={isoDay(updatedDate)}>{longDate(updatedDate)}</time>.
+      </p>
+    </header>
+    <div class="prose"><Content /></div>
+    {played && <p class="play"><a class="btn" href={played.url} data-umami-event={played.event}>Play {played.name}</a></p>}
+  </article>
+</Base>

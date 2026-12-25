@@ -1,0 +1,14 @@
+---
+import type { Game } from '../data/games';
+type Props = { game: Game };
+const { game } = Astro.props;
+---
+<section class="chapter" data-stop>
+  <div class="chapter-copy">
+    <h2>{game.name}</h2>
+    <p class="age">{game.ageLabel}</p>
+    <p class="about">{game.about}</p>
+    <a class="btn" href={game.url} data-umami-event={game.event}>Play {game.name}</a>
+    {game.tryIt && <p class="try">{game.tryIt}</p>}
+  </div>
+</section>

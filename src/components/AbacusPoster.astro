@@ -1,0 +1,15 @@
+---
+// The same abacus as the 3D one, showing 37. It stays when 3D cannot run.
+---
+<svg class="poster" viewBox="0 0 300 250" width="300" height="250" role="img" aria-label="A soroban abacus showing the number 37">
+  <defs><path id="b" d="M-21 0 L-14 -9 H14 L21 0 L14 9 H-14Z" /></defs>
+  <g stroke="#A9B4C4" stroke-width="3"><path d="M50 18V232M100 18V232M150 18V232M200 18V232M250 18V232" /></g>
+  <g fill="#FFC83D"><use href="#b" x="50" y="32" /><use href="#b" x="100" y="32" /><use href="#b" x="150" y="32" /><use href="#b" x="200" y="32" /><use href="#b" x="250" y="62" /></g>
+  <g fill="#2B59FF">
+    {[50, 100, 150].map((x) => [152, 173, 194, 215].map((y) => <use href="#b" x={x} y={y} />))}
+    {[90, 111, 132, 215].map((y) => <use href="#b" x="200" y={y} />)}
+    {[90, 111, 194, 215].map((y) => <use href="#b" x="250" y={y} />)}
+  </g>
+  <rect x="14" y="73" width="272" height="7" fill="#16233B" />
+  <rect x="7" y="7" width="286" height="236" rx="6" fill="none" stroke="#D8A867" stroke-width="14" />
+</svg>

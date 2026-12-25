@@ -1,49 +1,10 @@
-<!doctype html>
-<html lang="en-GB">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Privacy: what our games keep about you and your child | ContextHub</title>
-    <meta
-      name="description"
-      content="What the ContextHub hub, Playful Abacus, SaskaMath, Memory Puzzle and Orbit Pinball keep, where we keep it and for how long, and how to ask us to show you your data or to delete it."
-    />
-    <link rel="canonical" href="https://contexthub.uk/privacy/" />
-    <meta name="theme-color" content="#f3f0e8" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="ContextHub" />
-    <meta property="og:locale" content="en_GB" />
-    <meta property="og:url" content="https://contexthub.uk/privacy/" />
-    <meta property="og:title" content="Privacy: what our games keep about you and your child" />
-    <meta
-      property="og:description"
-      content="What the ContextHub hub, Playful Abacus, SaskaMath, Memory Puzzle and Orbit Pinball keep, where we keep it and for how long, and how to ask us to show you your data or to delete it."
-    />
-    <meta property="og:image" content="https://contexthub.uk/og-image.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="ContextHub: maths and memory games for children aged about 4 to 8. No account needed to play, and no adverts. Drawings of an abacus, the sum 3 + 7 and four cards showing two pairs of matching shapes."
-    />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Privacy: what our games keep about you and your child" />
-    <meta
-      name="twitter:description"
-      content="What the ContextHub hub, Playful Abacus, SaskaMath, Memory Puzzle and Orbit Pinball keep, where we keep it and for how long, and how to ask us to show you your data or to delete it."
-    />
-    <meta name="twitter:image" content="https://contexthub.uk/og-image.png" />
-    <meta
-      name="twitter:image:alt"
-      content="ContextHub: maths and memory games for children aged about 4 to 8. No account needed to play, and no adverts. Drawings of an abacus, the sum 3 + 7 and four cards showing two pairs of matching shapes."
-    />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
-    <link rel="stylesheet" href="/styles.css?v=2" />
-    <script defer src="https://analytics.saniolabs.com/script.js" data-website-id="ba521159-285d-49e6-874c-9da9883f07b8" data-domains="contexthub.uk,www.contexthub.uk,abakus.contexthub.uk,math.contexthub.uk,memory-puzzle-game3.contexthub.uk"></script>
-    <script type="application/ld+json">
-      {
+---
+// The text of this page is a legal text. Only the owner changes it.
+import '../styles/privacy.css';
+import Base from '../layouts/Base.astro';
+
+const description = 'What the ContextHub hub, Playful Abacus, SaskaMath, Memory Puzzle and Orbit Pinball keep, where we keep it and for how long, and how to ask us to show you your data or to delete it.';
+const jsonLd = {
         "@context": "https://schema.org",
         "@graph": [
           {
@@ -66,19 +27,10 @@
             ]
           }
         ]
-      }
-    </script>
-  </head>
-  <body>
-    <div class="page-shell">
-      <header class="topbar">
-        <a class="brand" href="/" aria-label="ContextHub home">
-          <span class="brand-mark" aria-hidden="true"></span>
-          <span>CONTEXT<span>/</span>HUB</span>
-        </a>
-      </header>
-
-      <main class="policy">
+      };
+---
+<Base title="Privacy: what our games keep about your child | ContextHub" description={description} path="/privacy/" jsonLd={jsonLd}>
+  <div class="policy">
         <header class="policy-head">
           <h1>Privacy: what our games keep about you and your child</h1>
           <p class="policy-date">Last updated: <time datetime="2026-12-25">25 December 2026</time></p>
@@ -233,15 +185,5 @@
             </section>
           </div>
         </div>
-      </main>
-
-      <footer>
-        <p class="grown-ups">For grown-ups: <a href="https://www.chess-analysis.com/">Chess Analysis</a></p>
-        <p>We count visits without cookies. <a href="/privacy/" aria-current="page">Privacy</a></p>
-        <span>© <span id="year">2026</span> ContextHub</span>
-      </footer>
-    </div>
-
-    <script src="/script.js"></script>
-  </body>
-</html>
+  </div>
+</Base>

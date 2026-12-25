@@ -1,0 +1,34 @@
+{
+  "name": "contexthub",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/budget.mjs",
+    "preview": "astro preview --port 4391",
+    "check": "tsc --noEmit",
+    "test": "vitest run && node --test tests/unit/pinball.test.mjs",
+    "e2e": "playwright test",
+    "lhci": "lhci autorun",
+    "lint": "npm run check"
+  },
+  "dependencies": {
+    "astro": "^7.5.3",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.0",
+    "@fontsource/atkinson-hyperlegible": "^6.0.0",
+    "@lhci/cli": "^0.18.0",
+    "@playwright/test": "1.66",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vitest": "5.1"
+  }
+}

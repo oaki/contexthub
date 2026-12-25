@@ -1,0 +1,12 @@
+---
+import { publishedPosts } from '../lib/posts';
+import PostList from './PostList.astro';
+const posts = (await publishedPosts()).slice(0, 3);
+---
+{posts.length > 0 && (
+  <section class="blog" id="blog">
+    <h2>From the blog</h2>
+    <PostList posts={posts} />
+    <p class="more"><a href="/blog/">All articles</a></p>
+  </section>
+)}
