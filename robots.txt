@@ -1,0 +1,5 @@
+# Search engines and AI assistants are welcome, also the training robots: the content is free.
+User-agent: *
+Allow: /
+
+Sitemap: https://contexthub.uk/sitemap.xml
