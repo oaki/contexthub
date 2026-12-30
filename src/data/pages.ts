@@ -2,6 +2,6 @@
 export const pages: { path: string; lastmod: string }[] = [
   { path: '/', lastmod: '2026-12-25' },
   { path: '/blog/', lastmod: '2026-12-25' },
-  { path: '/privacy/', lastmod: '2026-12-25' },
+  { path: '/privacy/', lastmod: '2026-12-30' },
   { path: '/pinball/', lastmod: '2026-12-25' },
 ];

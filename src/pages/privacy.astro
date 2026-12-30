@@ -14,7 +14,7 @@ const jsonLd = {
             "name": "Privacy: what our games keep about you and your child",
             "description": "What the ContextHub hub, Playful Abacus, SaskaMath, Memory Puzzle and Orbit Pinball keep, where we keep it and for how long, and how to ask us to show you your data or to delete it.",
             "inLanguage": "en-GB",
-            "dateModified": "2026-12-25",
+            "dateModified": "2026-12-30",
             "isPartOf": { "@id": "https://contexthub.uk/#website" },
             "breadcrumb": { "@id": "https://contexthub.uk/privacy/#breadcrumb" }
           },
@@ -33,7 +33,7 @@ const jsonLd = {
   <div class="policy">
         <header class="policy-head">
           <h1>Privacy: what our games keep about you and your child</h1>
-          <p class="policy-date">Last updated: <time datetime="2026-12-25">25 December 2026</time></p>
+          <p class="policy-date">Last updated: <time datetime="2026-12-30">30 December 2026</time></p>
           <p class="intro">
             This page lists what the ContextHub hub and our four games (Playful Abacus, SaskaMath, Memory Puzzle and Orbit Pinball) keep, where we keep it and for how long. It also tells you how to ask us to show you your data or to delete it.
           </p>
@@ -119,7 +119,7 @@ const jsonLd = {
               <p>Your browser also records each video again before the upload. It cuts the video to at most 10 seconds and makes a new WebM file with the sound. It also takes a still image from the video for the card. Our server keeps the video file as your browser sent it.</p>
               <p>Some browsers cannot read a video file, for example some iPhone videos in Chrome. Then your browser sends the original file at its full length. A video from a phone can contain the place where it was recorded, so remove the location from the video before you upload it.</p>
               <p>Rename any file that contains your child's name before you upload it, because we show the file name as the description of the picture. During an upload, our server also writes the file name and the file address in its log. We keep these logs for 30 days.</p>
-              <p>Vercel Blob keeps the pictures and videos. Each file has a web address with a long random part, so it is very hard to guess. But anyone who has that address can open the file.</p>
+              <p>Our own server (at DigitalOcean) keeps the pictures and videos that you upload. Files that you uploaded before December 2026 can still be at Vercel Blob. Each file has a web address with a long random part, so it is very hard to guess. But anyone who has that address can open the file.</p>
               <p>A new picture set is private. Only an administrator can make a set public, and only after you ask us in writing.</p>
               <p>Your browser sends each file to our file store first, and then our server adds the file to your picture set. If this second step fails or does not finish, the file can stay in our file store. This can occur, for example, when you close the page during an upload. That file is not in your picture set, so you cannot delete it. Tell us if an upload fails, and we delete the file.</p>
               <p>When you delete a picture or a picture set, we delete the files too. The file names and the set name stay in online games that used the set (see "<a href="#game-link">Memory Puzzle: playing with a game link</a>").</p>
@@ -151,10 +151,11 @@ const jsonLd = {
             <section id="others" aria-labelledby="others-title">
               <h2 id="others-title">Who else handles the data</h2>
               <ul>
-                <li>Vercel: keeps the pictures and videos for Memory Puzzle.</li>
+                <li>DigitalOcean: hosts our server, which keeps the pictures and videos for Memory Puzzle.</li>
+                <li>Vercel: can still keep files that you uploaded before December 2026.</li>
                 <li>Websupport: hosts the Memory Puzzle database.</li>
                 <li>Google and SanioAuth: sign-in for Memory Puzzle.</li>
-                <li>Google, in some browsers: SaskaMath speaks with your browser's voice and prefers a Google voice. In some browsers, for example Chrome, this voice can send the spoken text to Google. The game speaks on its first screen.</li>
+                <li>The company that makes your browser, on some devices: SaskaMath uses a voice on your device. If your device has no English voice, the browser uses its own default voice, and some default voices send the spoken text to the company that makes the browser. The game speaks on its first screen.</li>
                 <li>Umami on analytics.saniolabs.com, our own Umami server: visit counts.</li>
               </ul>
               <p>Some of these companies can handle data outside the UK.</p>
