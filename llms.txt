@@ -1,0 +1,21 @@
+# ContextHub
+
+> Free maths, memory and pinball games for children that run in the browser. No account, no adverts, nothing to install.
+
+## Games
+
+- [Playful Abacus](https://abakus.contexthub.uk/): free, ages 5 to 8. Adding on a soroban.
+- [SaskaMath](https://math.contexthub.uk/): free, ages 4 to 7. Counting and sums.
+- [Memory Puzzle](https://memory-puzzle-game3.contexthub.uk/): free, ages 4 to 8. Remembering and matching pictures.
+- [Orbit Pinball](https://contexthub.uk/pinball/): free, ages 10 and up. Timing and aim, for older players.
+
+## Blog
+
+- [All articles](https://contexthub.uk/blog/)
+- [How a soroban teaches place value](https://contexthub.uk/blog/how-a-soroban-teaches-place-value/): On a soroban, 12 is one bead on the tens rod and two on the ones rod. How to use it with your child, what research says and what it cannot promise.
+- [Memory Puzzle: three years of small disasters](https://contexthub.uk/blog/how-we-built-memory-puzzle/): Cards, two players, your own pictures and a server that said no. How we built Memory Puzzle with Next.js.
+- [Orbit Pinball: we built it twice in one day](https://contexthub.uk/blog/how-we-built-orbit-pinball/): Our first pinball table was flat. The same day we replaced it with six 3D worlds. Three.js, homemade music, a robot tester.
+- [Playful Abacus and the one bead too many](https://contexthub.uk/blog/how-we-built-playful-abacus/): Our Hint once put five beads where only four fit. How we built a small abacus game, what broke and what we would do now.
+- [SaskaMath: why we took away the timer](https://contexthub.uk/blog/how-we-built-saskamath/): Our maths game told slow children off. We removed the countdown. What else we got wrong, and how we built it.
+- [Number bonds to ten at the kitchen table](https://contexthub.uk/blog/number-bonds-to-ten/): How can your child practise splitting 10 without a screen? Try four quick games with buttons, pasta, a cup and an old envelope.
+- [What memory games train, and what they do not](https://contexthub.uk/blog/what-memory-games-train/): Memory training helps with similar memory tasks. Research has not shown that it makes children better at maths or reading.

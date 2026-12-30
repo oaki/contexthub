@@ -1,0 +1,21 @@
+{
+  "id": "/pinball/",
+  "name": "Orbit Pinball",
+  "short_name": "Pinball",
+  "description": "A 3D pinball game with six space worlds and a robot boss.",
+  "lang": "en-GB",
+  "dir": "ltr",
+  "start_url": "/pinball/",
+  "scope": "/pinball/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#070b1f",
+  "theme_color": "#070b1f",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "/pinball/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/pinball/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/pinball/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
